@@ -1,551 +1,670 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-    <meta charset="UTF-8">
-    <!-- Meta tag je već podešen da zabrani zumiranje, ali noviji telefoni to ponekad ignorišu -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Izbori Administracija</title>
-    
-    <style>
-        :root {
-            --bg-dark: #0f172a;
-            --bg-card: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-blue: #3b82f6;
-            --accent-green: #10b981;
-            --border-color: #334155;
-            --accent-orange: #f59e0b;
-            --accent-purple: #8b5cf6;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Balkanero">
+<title>Balkanero</title>
+<link rel="icon" id="favicon" href="data:,">
+<style>
+  :root {
+    --bg: #0b0d11; --panel: #12151b; --panel-2: #181c24;
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
+    --fg: #f2f4f8; --mut: #8a93a3; --acc: #ff6b3d; --ok: #2ce59b; --warn: #ffc83d;
+    --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom);
+    --c1: #ff6b3d; --c2: #ff945e; --c3: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100dvh; width: 100%; background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  input, select { user-select: text; -webkit-user-select: text; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* SPREČAVANJE ZUMIRANJA NA DVOSTRUKI KLIK */
-        html, body {
-            margin: 0; padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            touch-action: manipulation; /* Dodato */
-        }
+  .view { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--bg); }
+  .view.on { display: flex; animation: fade .22s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-        /* Primenjujemo manipulaciju i na sve interaktivne elemente */
-        button, input, select, textarea {
-            touch-action: manipulation;
-        }
+  .top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(10px + var(--sat)) 12px 8px; flex: none; position: relative; z-index: 2; }
+  .top h2 { margin: 0; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconb { width: 40px; height: 40px; border-radius: 12px; background: transparent; border: 0; display: grid; place-items: center; padding: 0; }
+  .iconb:active { background: var(--panel-2); }
+  .iconb svg { width: 22px; height: 22px; }
+  .scrollv { flex: 1; overflow-y: auto; padding: 4px 16px calc(170px + var(--sab)); -webkit-overflow-scrolling: touch; position: relative; z-index: 1; }
+  .scrollv::-webkit-scrollbar { width: 0; }
 
-        /* Navigacija */
-        .header {
-            background: rgba(30, 41, 59, 0.95);
-            padding: 15px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        
-        .header h1 { margin: 0; font-size: 18px; color: var(--accent-green); }
-        .btn-back {
-            background: transparent; border: 1px solid var(--text-muted);
-            color: var(--text-main); padding: 5px 10px; border-radius: 6px;
-            display: none; cursor: pointer;
-        }
+  /* ---------- Početna ---------- */
+  #v-home { align-items: stretch; justify-content: flex-start; gap: 16px; padding: calc(16px + var(--sat)) 18px calc(22px + var(--sab)); overflow: hidden; }
+  .hm-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .hm-bg i { position: absolute; width: 340px; height: 340px; border-radius: 50%; filter: blur(80px); opacity: .32; animation: drift 16s ease-in-out infinite alternate; }
+  .hm-bg i:nth-child(1) { background: var(--acc); top: -120px; left: -110px; }
+  .hm-bg i:nth-child(2) { background: #3b82f6; bottom: 60px; right: -150px; opacity: .2; animation-delay: -6s; }
+  .hm-bg i:nth-child(3) { background: #2ce59b; bottom: -150px; left: 10px; opacity: .12; animation-delay: -10s; }
+  @keyframes drift { to { transform: translate(46px, 34px) scale(1.18); } }
+  .hm-top, .hm-greet, .hm-hero, .hm-row { position: relative; z-index: 1; }
+  .hm-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+  .brand b { color: var(--acc); font-weight: 800; }
+  .brand .logo { width: 30px; height: 30px; display: block; }
+  .brand .logo svg { width: 100%; height: 100%; display: block; stroke: none; fill: initial; }
+  .hm-flag { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 8px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line-2); backdrop-filter: blur(10px); font-weight: 700; font-size: 13px; }
+  .hm-flag img { width: 24px; height: 16px; border-radius: 3px; object-fit: cover; }
+  .hm-greet { flex: none; animation: tilein .5s both ease; }
+  .hm-greet small { display: block; color: var(--mut); font-size: 13px; }
+  .hm-greet h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+  .hm-hero { flex: 1 1 0; min-height: 200px; max-height: 460px; border-radius: 32px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: var(--sky); transition: transform .15s ease; animation: tilein .5s .08s both ease; box-shadow: 0 24px 50px -24px rgba(0,0,0,.7); }
+  .hm-hero:active { transform: scale(.985); }
+  .hm-hero .fx { position: absolute; inset: 0; pointer-events: none; opacity: .5; }
+  .hm-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 0%, rgba(255,255,255,.22), transparent 55%); pointer-events: none; }
+  .hm-hero > * { position: relative; z-index: 1; }
+  .hm-hero .wxe { position: absolute; right: 18px; top: 14px; font-size: 84px; line-height: 1; filter: drop-shadow(0 12px 22px rgba(0,0,0,.35)); animation: flt 5s ease-in-out infinite; }
+  @keyframes flt { 50% { transform: translateY(-6px) scale(1.05) rotate(2deg); } }
+  #homeTemp { display: block; font-size: 72px; font-weight: 800; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; text-shadow: 0 4px 24px rgba(0,0,0,.3); }
+  #homeCond { display: block; margin-top: 6px; font-size: 17px; font-weight: 700; }
+  #homeTemp2 { display: block; margin-top: 2px; font-size: 13.5px; opacity: .85; }
+  [data-sky="day"] { --sky: linear-gradient(150deg, #1a66cc, #3f9bf5 58%, #8dd0ff); }
+  [data-sky="dusk"] { --sky: linear-gradient(150deg, #34205f, #c0457a 60%, #ff9b5c); }
+  [data-sky="night"] { --sky: linear-gradient(150deg, #090d2a, #1a2358 58%, #3b2b6e); }
+  [data-sky="cloud"] { --sky: linear-gradient(150deg, #2f3c52, #55688a 60%, #8396b3); }
+  [data-sky="rain"] { --sky: linear-gradient(150deg, #151f2e, #2f4560 60%, #4b6785); }
+  [data-sky="storm"] { --sky: linear-gradient(150deg, #100d1f, #2c2450 60%, #473a78); }
+  [data-sky="snow"] { --sky: linear-gradient(150deg, #44566f, #8fa6c4 60%, #cfdcee); }
+  [data-sky="fog"] { --sky: linear-gradient(150deg, #3a4048, #6c7480 60%, #9aa3ad); }
+  .hm-hero[data-sky="rain"] .fx, .hm-hero[data-sky="storm"] .fx { background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(255,255,255,.35) 14px 15px); background-size: 60px 120px; animation: rainfx .5s linear infinite; }
+  @keyframes rainfx { to { background-position: -12px 120px; } }
+  .hm-hero[data-sky="snow"] .fx { background-image: radial-gradient(circle, #fff 1.5px, transparent 2px), radial-gradient(circle, #fff 1px, transparent 1.6px); background-size: 46px 46px, 31px 31px; animation: snowfx 7s linear infinite; }
+  @keyframes snowfx { to { background-position: 14px 92px, -10px 62px; } }
+  .hm-hero[data-sky="day"] .fx { background: radial-gradient(circle at 78% 22%, rgba(255,240,170,.55), transparent 38%); animation: sunfx 5s ease-in-out infinite alternate; }
+  @keyframes sunfx { to { opacity: .8; transform: scale(1.08); } }
+  .hm-hero[data-sky="night"] .fx { background-image: radial-gradient(circle, #fff 1px, transparent 1.6px); background-size: 38px 38px; animation: twink 3s ease-in-out infinite alternate; }
+  @keyframes twink { to { opacity: .15; } }
+  .hm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: none; }
+  .tile-app { position: relative; overflow: hidden; height: 168px; border-radius: 28px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 3px; text-align: left; background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid var(--line-2); backdrop-filter: blur(12px); transition: transform .15s ease, border-color .25s ease, box-shadow .25s ease; animation: tilein .5s both ease; }
+  .tile-app:nth-child(1) { animation-delay: .16s; } .tile-app:nth-child(2) { animation-delay: .24s; }
+  @keyframes tilein { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  .tile-app:active { transform: scale(.96); }
+  .tile-app > svg { position: absolute; top: 16px; left: 16px; width: 38px; height: 38px; stroke-width: 1.5; color: var(--fg); }
+  .tile-app .lbl { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .tile-app small { color: var(--mut); font-size: 12.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 16px; }
+  .tile-app small.s2 { font-size: 12px; opacity: .85; }
+  .tile-app small img { width: 20px; height: 14px; border-radius: 3px; vertical-align: -2px; object-fit: cover; }
+  #goRadio .eq { position: absolute; top: 18px; right: 16px; display: none; align-items: flex-end; gap: 3px; height: 18px; }
+  #goRadio .eq i { width: 4px; height: 4px; background: var(--acc); border-radius: 2px; animation: eqb .9s infinite ease-in-out; }
+  #goRadio .eq i:nth-child(2) { animation-delay: .2s; } #goRadio .eq i:nth-child(3) { animation-delay: .45s; } #goRadio .eq i:nth-child(4) { animation-delay: .1s; }
+  body.playing #goRadio { border-color: rgba(255,107,61,.55); box-shadow: 0 0 34px -12px var(--acc); background: linear-gradient(160deg, rgba(255,107,61,.2), rgba(255,255,255,.02)); }
+  body.playing #goRadio .eq { display: flex; }
+  body.playing #goRadio > svg { animation: rpulse 1.8s infinite ease-in-out; color: var(--acc); }
+  @keyframes rpulse { 50% { transform: scale(1.12); } }
+  .dotl { position: absolute; top: 18px; right: 18px; width: 9px; height: 9px; border-radius: 50%; background: #7a8394; display: none; }
+  .dotl.g { display: block; background: #2ce59b; animation: livep 1.6s infinite; } .dotl.y { display: block; background: #ffc83d; } .dotl.r { display: block; background: #ff5a4d; }
+  #goBorder.run { border-color: rgba(44,229,155,.55); box-shadow: 0 0 34px -12px #2ce59b; }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #v-home.on { display: grid; grid-template-columns: 1.15fr 1fr; grid-auto-rows: min-content; column-gap: 14px; row-gap: 10px; overflow-y: auto; align-content: start; padding-bottom: calc(100px + var(--sab)); }
+    #v-home .hm-bg { position: fixed; }
+    #v-home .hm-top, #v-home .hm-greet { grid-column: 1 / -1; }
+    #v-home .hm-hero { grid-column: 1; grid-row: 3 / span 2; flex: none; min-height: 200px; max-height: none; }
+    #v-home .hm-row { grid-column: 2; grid-row: 3 / span 2; grid-template-columns: 1fr; align-content: start; }
+    .tile-app { height: 118px; } .hm-greet h1 { font-size: 22px; }
+    .scrollv { padding-bottom: calc(110px + var(--sab)); }
+    #v-player { overflow-y: auto; }
+    .pbody { flex: none; min-height: 100%; justify-content: flex-start; padding-top: calc(14px + var(--sat)); padding-bottom: calc(130px + var(--sab)); gap: 10px; }
+    .flag-card { width: min(200px, 36vw); }
+    #onb .ob-grid { grid-template-columns: repeat(5, 1fr); }
+  }
+  .hm-top { gap: 8px; } .hm-top .brand { margin-right: auto; }
+  #hmVeh { width: 42px; padding: 0; justify-content: center; } #hmVeh svg, .ob-v svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #hmFlagCc, .hm-greet, .tile-app:not(.run) small.s2, #homeCond, #homeTemp2 { display: none !important; }
+  .hm-flag { padding: 0 8px; }
+  .ob-brand { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -.03em; } .ob-brand b { color: var(--acc); }
+  .ob-veh { display: flex; justify-content: center; gap: 14px; } .ob-v { width: 72px; height: 56px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--line-2); color: var(--fg); display: grid; place-items: center; } .ob-v svg { width: 34px; height: 34px; } .ob-v.sel { border-color: var(--acc); background: rgba(255,107,61,.16); color: var(--acc); }
 
-        .container {
-            padding: 20px 15px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
+  .wxsvg { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -.2em; overflow: visible; }
+  .hm-hero .wxe { font-size: 112px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.28)); } .hm-hero .wxe .wxsvg { width: 1em; height: 1em; }
+  .wxsvg .fl { transform-box: fill-box; transform-origin: center; }
+  .wxsvg .spin { animation: wspin 24s linear infinite; } @keyframes wspin { to { transform: rotate(360deg); } }
+  .wxsvg .pulse { animation: wpulse 3.2s ease-in-out infinite; } @keyframes wpulse { 50% { transform: scale(1.12); opacity: .75; } }
+  .wxsvg .drift { animation: wdrift 7s ease-in-out infinite alternate; } @keyframes wdrift { to { transform: translateX(4px); } }
+  .wxsvg .drift2 { animation: wdrift 9s ease-in-out infinite alternate-reverse; }
+  .wxsvg .bob { animation: wbob 5s ease-in-out infinite; } @keyframes wbob { 50% { transform: translateY(-2px) rotate(-4deg); } }
+  .wxsvg .tw { animation: wtw 2.4s ease-in-out infinite; } @keyframes wtw { 50% { opacity: .15; transform: scale(.5); } }
+  .wxsvg .rain { stroke: #8fd0ff; stroke-width: 2.4; stroke-linecap: round; animation: wrain 1s linear infinite; } @keyframes wrain { 0% { transform: translate(2px, -6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-3px, 10px); opacity: 0; } }
+  .wxsvg .flake { fill: #fff; animation: wflake 3.4s linear infinite; } @keyframes wflake { 0% { transform: translate(0, -6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(4px, 14px); opacity: 0; } }
+  .wxsvg .bolt { animation: wbolt 2.6s infinite; } @keyframes wbolt { 0%, 52%, 60%, 100% { opacity: .15; } 54%, 58% { opacity: 1; } }
+  .wxsvg .fog { stroke: #dfe6ee; stroke-width: 3; stroke-linecap: round; animation: wfog 5s ease-in-out infinite alternate; } @keyframes wfog { from { transform: translateX(-5px); opacity: .55; } to { transform: translateX(5px); opacity: 1; } }
+  .tile-app > svg.ti { width: 56px; height: 56px; stroke-width: 1.6; overflow: visible; }
+  .ti .w1, .ti .w2 { animation: wv 2.4s ease-in-out infinite; } .ti .w2 { animation-delay: .5s; } @keyframes wv { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  .ti .ar { transform-box: view-box; transform-origin: 6px 9px; animation: gate 5s ease-in-out infinite; } @keyframes gate { 0%, 30% { transform: rotate(0); } 45%, 75% { transform: rotate(-38deg); } 90%, 100% { transform: rotate(0); } }
+  .ti .cr { animation: carm 5s ease-in-out infinite; } @keyframes carm { 0%, 35% { transform: translateX(-9px); opacity: 0; } 50% { opacity: 1; } 85% { transform: translateX(4px); opacity: 1; } 100% { transform: translateX(8px); opacity: 0; } }
+  #onb { position: fixed; inset: 0; z-index: 4000; background: var(--bg); display: none; flex-direction: column; padding: calc(26px + var(--sat)) 20px calc(20px + var(--sab)); overflow-y: auto; }
+  #onb.on { display: flex; animation: fade .3s ease; }
+  #onb .hm-bg { position: fixed; }
+  #onb .ob-in { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; margin: auto 0; }
+  #onb .ob-logo { width: 54px; height: 54px; } #onb .ob-logo svg { width: 100%; height: 100%; stroke: none; fill: initial; }
+  #onb h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+  #onb p { margin: 0; color: var(--mut); font-size: 14.5px; }
+  .ob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+  .ob-c { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--line-2); font-size: 12px; font-weight: 700; text-align: center; animation: tilein .45s both ease; transition: transform .15s, border-color .2s; }
+  .ob-c img { width: 54px; height: 36px; border-radius: 6px; object-fit: cover; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+  .ob-c:active, .ob-c.sel { transform: scale(.94); border-color: var(--acc); background: rgba(255,107,61,.16); }
+  #onb .ob-hint { font-size: 12.5px; text-align: center; }
+  #onb .ob-x { position: absolute; top: calc(10px + var(--sat)); right: 14px; z-index: 2; }
+  @media (max-height: 700px) { .hm-hero { min-height: 160px; } #homeTemp { font-size: 56px; } .tile-app { height: 148px; } .hm-greet h1 { font-size: 26px; } }
 
-        /* Prikazi (Views) */
-        .view { display: none; animation: fadeIn 0.3s ease-in-out; }
-        .view.active { display: block; }
+  /* ---------- Zemlja (zastave) ---------- */
+  .search { width: 100%; height: 42px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); padding: 0 14px; font: inherit; font-size: 14px; outline: none; }
+  .search:focus { border-color: var(--acc); }
+  .search::placeholder { color: var(--mut); }
+  .flags-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; margin-top: 14px; }
+  .flag-tile { background: none; border: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: center; min-width: 0; }
+  .flag-tile .th { aspect-ratio: 3 / 2; border-radius: 9px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); transition: transform .15s ease, border-color .2s ease; display: grid; place-items: center; color: var(--mut); }
+  .flag-tile .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .flag-tile .th svg { width: 24px; height: 24px; }
+  .flag-tile:active .th { transform: scale(.95); }
+  .flag-tile.active .th { border-color: var(--acc); }
+  .flag-tile span.n { font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flag-tile.active span.n { color: var(--fg); }
+  .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .act { padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; font-weight: 600; text-align: left; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .act:active { border-color: var(--acc); }
+  .backlink { background: none; border: 0; color: var(--mut); padding: 8px 0 4px; font-size: 14px; }
+  .note { color: var(--mut); font-size: 13px; padding: 8px 2px; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  /* ---------- Spisak radija ---------- */
+  .lh { display: flex; align-items: center; justify-content: center; gap: 10px; padding: calc(12px + var(--sat)) 16px 8px; flex: none; }
+  .lh img { width: 28px; height: 19px; border-radius: 4px; object-fit: cover; }
+  .lh .gl { font-size: 18px; }
+  .lh h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+  .sbar { display: flex; gap: 8px; padding: 4px 14px 8px; flex: none; }
+  .sbar input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line-2); color: var(--fg); padding: 0 12px; font: inherit; font-size: 14px; outline: none; }
+  .sbar input:focus { border-color: var(--acc); }
+  .sbar select { height: 40px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line-2); color: var(--fg); padding: 0 8px; font: inherit; font-size: 13px; max-width: 108px; outline: none; }
+  .go { height: 40px; padding: 0 14px; border-radius: 12px; background: var(--acc); border: 0; color: #fff; font-weight: 700; flex: none; }
+  .tabs { display: flex; gap: 6px; padding: 0 14px 6px; flex: none; }
+  .tabs button { height: 34px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--mut); }
+  .tabs button.on { color: var(--fg); border-color: var(--acc); background: rgba(255,107,61,.1); }
+  .list { flex: 1; overflow-y: auto; padding: 0 10px calc(170px + var(--sab)); -webkit-overflow-scrolling: touch; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 14px; border: 1px solid transparent; cursor: pointer; }
+  .row:active { background: var(--panel-2); }
+  .row.cur { border-color: rgba(255,107,61,.5); background: rgba(255,107,61,.08); }
+  .logo-box { width: 44px; height: 44px; border-radius: 11px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; flex: none; position: relative; font-weight: 700; font-size: 14px; color: var(--mut); }
+  .logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--panel-2); }
+  .row .info { flex: 1; min-width: 0; }
+  .row .nm { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .row .sub { color: var(--mut); font-size: 12.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .star { width: 36px; height: 36px; border-radius: 10px; background: transparent; border: 0; color: var(--mut); display: grid; place-items: center; flex: none; padding: 0; }
+  .star svg { width: 19px; height: 19px; }
+  .star.on { color: var(--warn); }
+  .star.on svg { fill: var(--warn); }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; flex: none; }
+  .eq i { width: 3px; height: 3px; border-radius: 2px; background: var(--acc); }
+  body.playing .eq i { animation: eqb .8s infinite ease-in-out; }
+  .eq i:nth-child(2) { animation-delay: .16s; } .eq i:nth-child(3) { animation-delay: .32s; }
+  @keyframes eqb { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+  .skel { height: 60px; border-radius: 14px; margin-bottom: 6px; background: linear-gradient(90deg, rgba(255,255,255,.03) 25%, rgba(255,255,255,.07) 50%, rgba(255,255,255,.03) 75%); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+  @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .msg { color: var(--mut); text-align: center; padding: 30px 16px; font-size: 14px; }
+  .retry { margin-top: 12px; padding: 9px 16px; border-radius: 12px; border: 1px solid var(--acc); background: transparent; font-weight: 600; }
 
-        /* Login */
-        .login-box {
-            background: var(--bg-card); padding: 30px 20px;
-            border-radius: 12px; border: 1px solid var(--border-color);
-            text-align: center; margin-top: 50px;
-        }
-        .login-box input {
-            width: 100%; padding: 15px; margin: 15px 0;
-            background: var(--bg-dark); border: 1px solid var(--accent-blue);
-            color: white; border-radius: 8px; font-size: 16px; text-align: center;
-            box-sizing: border-box;
-            /* Font od minimum 16px je ključan da iPhone ne bi automatski zumirao */
-        }
+  /* ---------- Svira (zastava + boje) ---------- */
+  #v-player { overflow: hidden; }
+  .amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .amb i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; filter: blur(80px); opacity: calc(.16 + var(--beat, 0) * .34); transition: opacity .08s linear; will-change: transform, opacity; }
+  .amb i:nth-child(1) { background: var(--c1); left: -45vmax; top: -40vmax; }
+  .amb i:nth-child(2) { background: var(--c2); right: -45vmax; bottom: -35vmax; }
+  .amb i:nth-child(3) { background: var(--c3); left: 5vmax; top: 25vmax; width: 60vmax; height: 60vmax; opacity: calc(.08 + var(--beat, 0) * .2); }
+  body.playing .amb i:nth-child(1) { animation: dr1 13s ease-in-out infinite alternate; }
+  body.playing .amb i:nth-child(2) { animation: dr2 16s ease-in-out infinite alternate; }
+  body.playing .amb i:nth-child(3) { animation: dr3 11s ease-in-out infinite alternate; }
+  @keyframes dr1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+  @keyframes dr2 { to { transform: translate(-16vmax, -12vmax) scale(1.2); } }
+  @keyframes dr3 { to { transform: translate(10vmax, -16vmax) scale(.85); } }
+  .pbody { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(30px + var(--sat)) 24px calc(170px + var(--sab)); text-align: center; }
+  .flag-card { position: relative; width: min(290px, 74vw); aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: var(--panel); display: grid; place-items: center;
+    transform: perspective(900px) rotateY(calc(var(--sway, 0) * 1deg)) scale(calc(1 + var(--beat, 0) * .05));
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 calc(10px + var(--beat, 0) * 56px) color-mix(in srgb, var(--c1) 55%, transparent); }
+  .flag-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .flag-card .noflag { width: 58px; height: 58px; color: var(--mut); }
+  .cloth { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: overlay; opacity: 0; background-size: 200% 100%;
+    background-image: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.22) 35%, rgba(0,0,0,.22) 50%, rgba(255,255,255,.18) 65%, transparent 80%); }
+  body.playing .cloth { opacity: calc(.4 + var(--beat, 0) * .6); animation: cloth 3.2s linear infinite; }
+  @keyframes cloth { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  #pName { font-size: 22px; font-weight: 700; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pSub { color: var(--mut); font-size: 13.5px; margin-top: -10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars { display: flex; gap: 4px; align-items: center; justify-content: center; height: 48px; }
+  .bars i { width: 4px; height: 4px; border-radius: 2px; background: var(--c1); }
+  .pacts { display: flex; gap: 10px; }
+  .pacts button { height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(18,21,27,.7); border: 1px solid var(--line-2); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .pacts button.on { border-color: var(--warn); color: var(--warn); }
+  .pacts button svg { width: 17px; height: 17px; }
+  .pacts #pFav.on svg { fill: var(--warn); }
 
-        /* Dugmići opšti */
-        .btn {
-            width: 100%; padding: 15px; border: none; border-radius: 8px;
-            font-size: 16px; font-weight: bold; cursor: pointer;
-            text-transform: uppercase; color: white;
-            transition: 0.2s; box-sizing: border-box;
-        }
-        .btn-blue { background: var(--accent-blue); }
-        .btn-green { background: var(--accent-green); }
-        .btn-orange { background: var(--accent-orange); }
-        .btn:active { transform: scale(0.98); }
+  /* ---------- Traka radija + dugmići ---------- */
+  #dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 600px; z-index: 40; display: none; flex-direction: column; gap: 8px;
+    padding: 24px 12px calc(10px + var(--sab)); background: linear-gradient(to top, var(--bg) 62%, transparent); }
+  #dock.on { display: flex; }
+  #strip { display: none; height: 66px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line-2); padding: 8px 10px; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #dock.has #strip { display: flex; }
+  .mini-art { width: 44px; height: 44px; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; flex: none; position: relative; color: var(--mut); transform: scale(calc(1 + var(--beat, 0) * .06)); }
+  .mini-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .mini-art svg { width: 22px; height: 22px; }
+  #strip .t { flex: 1; min-width: 0; cursor: pointer; }
+  #nowName { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { color: var(--mut); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.playing #status { color: var(--ok); }
+  .ctl { width: 38px; height: 38px; border-radius: 12px; background: transparent; border: 0; display: grid; place-items: center; padding: 0; flex: none; }
+  .ctl:active { background: var(--panel-2); }
+  .ctl svg { width: 19px; height: 19px; }
+  #play { width: 46px; height: 46px; border-radius: 15px; background: var(--acc); color: #fff; border: 0; display: grid; place-items: center; padding: 0; flex: none; }
+  #play svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+  @media (max-width: 400px) { #prev { display: none; } }
+  #dnav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #dnav button { height: 52px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--mut); }
+  #dnav button svg { width: 20px; height: 20px; }
+  #dnav button.on { color: var(--fg); border-color: var(--acc); }
 
-        /* Meni ekran */
-        .menu-buttons { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
-        .menu-buttons .btn { padding: 20px; font-size: 16px; }
+  /* ---------- Vreme ---------- */
+  .wx-search { position: relative; margin-bottom: 8px; }
+  .wx-res { position: absolute; left: 0; right: 0; top: 46px; z-index: 5; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; display: none; box-shadow: 0 14px 34px rgba(0,0,0,.6); }
+  .wx-res.on { display: block; }
+  .wx-res button { display: block; width: 100%; text-align: left; padding: 11px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .wx-res button:last-child { border-bottom: 0; }
+  .wx-res small { color: var(--mut); }
+  .wx-now { text-align: center; padding: 18px 0 10px; }
+  .wx-city { color: var(--mut); font-size: 14px; }
+  .wx-temp { font-size: 84px; font-weight: 200; letter-spacing: -.04em; line-height: 1.05; margin: 2px 0; }
+  .wx-cond { font-size: 17px; }
+  .wx-meta { color: var(--mut); font-size: 13px; margin-top: 6px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .wx-hours { display: flex; gap: 6px; overflow-x: auto; padding: 14px 16px 6px; margin: 14px -16px 0; border-top: 1px solid var(--line); }
+  .wx-hours::-webkit-scrollbar { height: 0; }
+  .wx-h { flex: none; width: 54px; text-align: center; font-size: 13px; }
+  .wx-h .e { font-size: 22px; margin: 4px 0; }
+  .wx-h .t { color: var(--mut); font-size: 12px; }
+  .wx-days { border-top: 1px solid var(--line); margin-top: 8px; }
+  .wx-d { display: grid; grid-template-columns: 46px 30px 1fr 84px; align-items: center; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .wx-d .day { font-weight: 600; }
+  .wx-d .e { font-size: 20px; text-align: center; }
+  .wx-d .rain { color: #6ab7ff; font-size: 12px; }
+  .wx-d .mm { text-align: right; font-variant-numeric: tabular-nums; }
+  .wx-d .mm span { color: var(--mut); }
+  .wx-err { text-align: center; color: var(--mut); padding: 50px 10px; }
+  #v-weather .scrollv { padding-bottom: calc(40px + var(--sab)); }
 
-        /* Statistika opštine */
-        .stats-box {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 12px; padding: 15px;
-        }
-        .stats-box h3 { text-align: center; margin-top: 0; color: var(--text-muted); font-size: 14px; text-transform: uppercase; }
-        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
-        .stat-item { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; }
-        .stat-item h2 { margin: 0; color: var(--accent-blue); font-size: 24px; }
-        .stat-item p { margin: 5px 0 0 0; font-size: 11px; color: var(--text-muted); }
-        .stat-full { grid-column: span 2; }
-        .stat-full h2 { color: var(--accent-orange); }
+  /* ---------- Navigacija ---------- */
+  #v-nav { background: #0b0d11; }
+  #map { position: absolute; inset: 0; background: #0b0d11; }
+  #map .leaflet-control-attribution { background: rgba(11,13,17,.7); color: var(--mut); font-size: 10px; margin-bottom: calc(var(--sab) + 0px); }
+  #map .leaflet-control-attribution a { color: var(--mut); }
+  .navtop { position: absolute; z-index: 1100; left: 0; right: 0; top: 0; padding: calc(10px + var(--sat)) 12px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .navtop .iconb { background: var(--panel); border: 1px solid var(--line-2); flex: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .nsearch { position: relative; flex: 1; min-width: 0; }
+  .nsearch .search { box-shadow: 0 6px 18px rgba(0,0,0,.5); border-color: var(--line-2); height: 40px; }
+  .nres { position: absolute; left: 0; right: 0; top: 46px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; display: none; box-shadow: 0 14px 34px rgba(0,0,0,.6); max-height: 50vh; overflow-y: auto; }
+  .nres.on { display: block; }
+  .nres button { display: block; width: 100%; text-align: left; padding: 10px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+  .nres button:last-child { border-bottom: 0; }
+  .nres small { color: var(--mut); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #navBanner { position: absolute; z-index: 1100; left: 12px; right: 12px; top: calc(10px + var(--sat)); display: none; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: var(--acc); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #navBanner.on { display: flex; }
+  #nbIcon { font-size: 38px; line-height: 1; width: 44px; text-align: center; flex: none; }
+  #nbDist { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  #nbText { font-size: 14px; opacity: .95; }
+  #navPanel { position: absolute; z-index: 1100; left: 12px; right: 12px; bottom: calc(14px + var(--sab)); display: none; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #navPanel.on { display: flex; }
+  #npTitle { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #npSum { color: var(--mut); font-size: 13.5px; }
+  #npSum b { color: var(--fg); font-size: 18px; }
+  .nbtns { display: flex; gap: 8px; }
+  .nbtns button { height: 46px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel-2); font-weight: 700; padding: 0 16px; }
+  .nbtns .primary { flex: 1; background: var(--acc); border-color: var(--acc); color: #fff; }
+  .nbtns .stop { flex: 1; background: #d63a3a; border-color: #d63a3a; color: #fff; }
+  .nbtns .on { border-color: var(--acc); color: var(--acc); }
+  .me { width: 22px; height: 22px; }
+  .me i { display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%; background: #3b8cff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(59,140,255,.28), 0 2px 8px rgba(0,0,0,.5); }
+  #pick { position: absolute; z-index: 1150; left: 12px; right: 12px; bottom: calc(14px + var(--sab)); display: none; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #pick.on { display: flex; }
+  #pkName { font-weight: 600; font-size: 14.5px; }
+  #pkName small { display: block; color: var(--mut); font-weight: 400; font-size: 12px; }
+  .pin-n { width: 26px; height: 26px; border-radius: 50%; background: var(--warn); color: #111; font-weight: 800; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .pick-pin { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  #toast { position: absolute; z-index: 1200; left: 16px; right: 16px; top: calc(132px + var(--sat)); padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--warn); font-size: 13.5px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  #toast.on { display: block; }
+  .btitle { flex: 1; text-align: center; font-weight: 700; font-size: 16px; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  #bMenu { position: absolute; z-index: 1100; left: 12px; right: 12px; bottom: calc(14px + var(--sab)); display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #bmStatus { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bmStatus b { font-variant-numeric: tabular-nums; color: var(--acc); font-size: 17px; }
+  .nbtns button:disabled { opacity: .35; }
+  #bMenu .nbtns button { font-size: 13.5px; padding: 0 8px; white-space: nowrap; flex: 1; }
+  #bCard { position: absolute; z-index: 1100; left: 12px; right: 12px; bottom: calc(150px + var(--sab)); display: none; padding: 12px 14px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.55); font-size: 13.5px; line-height: 1.5; }
+  #bCard.on { display: block; }
+  #bcName { font-weight: 700; font-size: 15.5px; margin-bottom: 2px; }
+  #bcInfo b { color: var(--fg); } #bcInfo { color: var(--mut); } #bcInfo .mut { font-size: 12px; }
+  .xp { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; border: 2px solid #fff; color: #111; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .xp.n { background: #7a8394; color: #fff; } .xp.g { background: #2ce59b; } .xp.y { background: #ffc83d; } .xp.r { background: #ff5a4d; color: #fff; }
+  .xp.sel { box-shadow: 0 0 0 4px rgba(255,107,61,.8), 0 2px 8px rgba(0,0,0,.6); transform: scale(1.15); }
+  .xl { padding: 3px 7px; border-radius: 999px; background: #3b8cff; color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  #dlg { position: fixed; inset: 0; z-index: 3000; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); padding: 0 0 var(--sab); }
+  #dlg.on { display: flex; }
+  #dlg .box { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 22px 22px 0 0; padding: 20px 18px 18px; display: flex; flex-direction: column; gap: 12px; animation: fade .2s ease; }
+  #dlg h3 { margin: 0; font-size: 17px; }
+  #dlgT { color: var(--mut); font-size: 14px; line-height: 1.45; }
+  #dlg label { display: block; font-size: 12.5px; color: var(--mut); margin-bottom: 4px; }
+  #dlg .search { height: 46px; font-size: 15px; }
+  #dlg .row2 { display: flex; gap: 8px; }
+  #dlg .row2 button { flex: 1; height: 48px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel-2); font-weight: 700; }
+  #dlg .row2 .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .navtop { flex-wrap: wrap; }
+  .pairbar { flex: 0 0 100%; max-width: 100%; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .pairbar select { flex: 1 1 0; width: 0; min-width: 0; height: 40px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--fg); padding: 0 8px; font: inherit; font-size: 14px; }
+  .pairbar button { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-2); font-size: 18px; padding: 0; }
+  .pairbar button.spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pairbar span { color: var(--mut); font-size: 18px; }
+  .xn { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #111; padding: 1px 5px; border-radius: 6px; background: rgba(255,255,255,.88); box-shadow: 0 1px 4px rgba(0,0,0,.4); pointer-events: none; }
+  #bRun { display: none; align-items: center; gap: 14px; }
+  #bMenu.run #bRun { display: flex; } #bMenu.run #bmStatus { display: none; }
+  .ring { position: relative; width: 104px; height: 104px; flex: none; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .rt { stroke: rgba(255,255,255,.1); }
+  .ring .rp { stroke: #2ce59b; color: #2ce59b; stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 326.7; transition: stroke-dashoffset .9s linear, stroke .6s ease; filter: drop-shadow(0 0 6px currentColor); }
+  .rtime { position: absolute; inset: 0; display: grid; place-items: center; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .rinfo { flex: 1; min-width: 0; }
+  #rName { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rAvg { color: var(--mut); font-size: 12.5px; margin: 2px 0 8px; }
+  .road { position: relative; height: 26px; border-radius: 8px; background: #20242d; overflow: hidden; }
+  .road::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: repeating-linear-gradient(90deg, #8a93a3 0 10px, transparent 10px 20px); animation: roadmove 1s linear infinite; opacity: .7; }
+  @keyframes roadmove { to { background-position: -20px 0; } }
+  .car { position: absolute; top: 1px; left: 0; font-size: 20px; line-height: 24px; transition: left .9s linear; animation: bob .5s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(1.5px); } }
+  .dest-pin { font-size: 28px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
 
-        /* Forme (Izlaznost i Rezultati) */
-        select, input[type="number"], input[type="text"] {
-            width: 100%; padding: 12px 15px; margin-bottom: 15px;
-            background-color: var(--bg-dark); color: var(--text-main);
-            border: 1px solid var(--border-color); border-radius: 8px;
-            font-size: 16px; outline: none; box-sizing: border-box;
-        }
-        select:focus, input:focus { border-color: var(--accent-blue); }
-        
-        .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+  /* ---------- Granični prelazi: lista ---------- */
+  #toast { top: calc(60px + var(--sat)); z-index: 1200; }
+  #bMenu { display: none; } #bMenu.run { display: flex; z-index: 1300; }
+  #v-border .scrollv { padding-bottom: calc(40px + var(--sab)); }
+  .gx-route { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 12px; }
+  .gx-c { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line-2); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s, border-color .2s; }
+  .gx-c:active { transform: scale(.97); border-color: var(--acc); }
+  .gx-c small { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .gx-c img { width: 100%; max-width: 92px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.45); background: var(--panel-2); }
+  .gx-c b { font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gx-swap { width: 44px; height: 44px; align-self: center; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line-2); font-size: 20px; flex: none; padding: 0; transition: transform .35s ease; }
+  .gx-swap.sw { transform: rotate(180deg); }
+  .gx-sum { display: flex; align-items: center; gap: 8px; color: var(--mut); font-size: 13px; margin: 0 2px 12px; }
+  .gx-live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; animation: livep 1.6s infinite; }
+  @keyframes livep { 0% { box-shadow: 0 0 0 0 rgba(44,229,155,.6); } 100% { box-shadow: 0 0 0 10px rgba(44,229,155,0); } }
+  .gx-row { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 10px; overflow: hidden; animation: rowin .45s both ease; }
+  @keyframes rowin { from { opacity: 0; transform: translateY(14px); } }
+  .gx-row.open { border-color: var(--line-2); }
+  .gx-top { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; }
+  .gx-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #7a8394; }
+  .gx-dot.g { background: #2ce59b; box-shadow: 0 0 10px #2ce59b; } .gx-dot.y { background: #ffc83d; box-shadow: 0 0 10px #ffc83d; } .gx-dot.r { background: #ff5a4d; box-shadow: 0 0 10px #ff5a4d; }
+  .gx-info { flex: 1; min-width: 0; }
+  .gx-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gx-sub { color: var(--mut); font-size: 12.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gx-time { text-align: right; flex: none; }
+  .gx-val { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .gx-time small { color: var(--mut); font-size: 11px; }
+  .gx-bar { height: 4px; background: rgba(255,255,255,.06); }
+  .gx-bar i { display: block; height: 100%; width: 0; border-radius: 0 4px 4px 0; background: #7a8394; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .gx-bar i.g { background: #2ce59b; } .gx-bar i.y { background: #ffc83d; } .gx-bar i.r { background: #ff5a4d; }
+  .gx-detail { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .35s ease; padding: 0 14px; }
+  .gx-row.open .gx-detail { max-height: 380px; padding: 14px; }
+  .gx-hlabel { color: var(--mut); font-size: 12px; margin-bottom: 6px; }
+  .gx-hist { display: flex; align-items: flex-end; gap: 6px; height: 56px; margin-bottom: 14px; }
+  .gx-hist i { flex: 1; border-radius: 5px 5px 2px 2px; background: var(--acc); opacity: .85; transform-origin: bottom; animation: grow .6s both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .gx-btns { display: flex; gap: 8px; }
+  .gx-btns button { flex: 1; height: 46px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--panel-2); font-weight: 700; font-size: 13.5px; }
+  .gx-btns .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .gx-btns button:disabled { opacity: .4; }
+  .iconb.spin svg { animation: spin .8s linear infinite; }
+  .gx-win { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: var(--mut); }
+  .gx-win b { font-weight: 800; font-variant-numeric: tabular-nums; } .gx-win b.g { color: #2ce59b; } .gx-win b.y { color: #ffc83d; } .gx-win b.r { color: #ff5a4d; }
+  .gx-row.here { border-color: #38bdf8; background: linear-gradient(135deg, rgba(56,189,248,.16), var(--panel) 62%); box-shadow: 0 0 0 1px rgba(56,189,248,.55), 0 0 24px rgba(56,189,248,.2); }
+  .gx-here { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #38bdf8; color: #04202e; font-size: 11px; font-weight: 800; vertical-align: 1px; animation: livep 1.6s infinite; }
+  .gx-wins { display: flex; gap: 8px; margin: 0 0 12px; }
+  .gx-wins div { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; }
+  .gx-wins small { display: block; color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .gx-wins b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; } .gx-wins b.g { color: #2ce59b; } .gx-wins b.y { color: #ffc83d; } .gx-wins b.r { color: #ff5a4d; } .gx-wins i { font-style: normal; color: var(--mut); font-size: 11.5px; margin-left: 4px; }
+  .gx-where { margin: 0 0 12px; padding: 9px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--mut); }
+  .gx-where.at { border-color: #38bdf8; color: #bfe9fb; background: rgba(56,189,248,.1); }
+  #locv { position: fixed; inset: 0; z-index: 3100; background: var(--bg); display: none; flex-direction: column; }
+  #locv.on { display: flex; animation: fade .2s ease; }
+  #locv .scrollv { padding-bottom: calc(30px + var(--sab)); }
+  .lv-box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 12px; font-size: 13px; color: var(--mut); }
+  .lv-box h4 { margin: 0 0 8px; color: var(--fg); font-size: 14px; }
+  .lv-box .search { margin: 6px 0; }
+  .lv-btns { display: flex; gap: 8px; margin-top: 6px; } .lv-btns button { flex: 1; height: 42px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel-2); font-weight: 700; font-size: 13px; } .lv-btns .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .lv-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); margin-bottom: 8px; }
+  .lv-row.here { border-color: #38bdf8; background: rgba(56,189,248,.12); } .lv-row.sel { border-color: var(--acc); }
+  .lv-box .lv-row .n { color: var(--fg); }
+  .lv-row .t { flex: 1; min-width: 0; } .lv-row .n { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lv-row .c { color: var(--mut); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .lv-row .d { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; } .lv-row.here .d { color: #38bdf8; }
+  .lv-row button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); flex: none; font-size: 15px; padding: 0; }
+  .radar { display: flex; align-items: center; gap: 14px; }
+  .rr { position: relative; width: 64px; height: 64px; flex: none; }
+  .rr i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #38bdf8; opacity: 0; animation: rping 1.2s infinite ease-out; }
+  .rr i:nth-child(2) { animation-delay: .4s; } .rr i:nth-child(3) { animation-delay: .8s; }
+  .rr b { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 14px #38bdf8; }
+  .rr svg { position: absolute; inset: 4px; width: 56px; height: 56px; stroke: #38bdf8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .9s cubic-bezier(.2,.9,.2,1.2); }
+  @keyframes rping { 0% { transform: scale(.15); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+  .radar .rt { flex: 1; min-width: 0; color: var(--mut); font-size: 13px; } .radar .rt strong { display: block; color: var(--fg); font-size: 16px; margin: 2px 0; } .radar .rt em { font-style: normal; color: #38bdf8; font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+  #fpick { position: fixed; inset: 0; z-index: 3000; background: var(--bg); display: none; flex-direction: column; }
+  #fpick.on { display: flex; animation: fade .2s ease; }
+  #fpick .scrollv { padding-bottom: calc(30px + var(--sab)); }
 
-        .party-row {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0,0,0,0.2); padding: 8px 10px;
-            border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border-color);
-        }
-        .party-row label { flex: 1; font-size: 12px; line-height: 1.2; margin: 0; padding-right: 10px; color: var(--text-main); }
-        .party-row input { width: 80px; margin-bottom: 0; text-align: center; border-color: var(--accent-orange); font-weight: bold; }
-    </style>
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>Baza - Admin</h1>
-        <button id="btn-back" class="btn-back" onclick="prikaziEkran('view-menu')">Nazad</button>
+<!-- ===== Početna ===== -->
+<section class="view on" id="v-home">
+  <div class="hm-bg"><i></i><i></i><i></i></div>
+  <div class="hm-top">
+    <div class="brand"><span class="logo" id="brandLogo"></span><span>Balkan<b>ero</b></span></div>
+    <button class="hm-flag" id="hmVeh" aria-label="vehicle"></button>
+    <button class="hm-flag" id="hmFlag" data-i18n-title="main_country" title="Glavna država"><img id="hmFlagImg" alt=""><span id="hmFlagCc"></span></button>
+  </div>
+  <div class="hm-greet"><small id="hmDate"></small><h1 id="hmHello"></h1></div>
+  <button class="hm-hero" id="goWeather" data-sky="day" aria-label="Vreme">
+    <span class="fx"></span>
+    <span class="wxe" id="homeWxE">🌡️</span>
+    <span id="homeTemp">–°</span>
+    <span id="homeCond"></span>
+    <span id="homeTemp2"></span>
+  </button>
+  <div class="hm-row">
+    <button class="tile-app" id="goRadio" aria-label="Radio">
+      <span class="eq"><i></i><i></i><i></i><i></i></span>
+      <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path class="w1" d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" stroke="#ff6b3d"/><path class="w2" d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" stroke="#ff9b5c"/><circle cx="12" cy="12" r="2.4" fill="#ff6b3d" stroke="none"/><path class="w2" d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" stroke="#ff9b5c"/><path class="w1" d="M19.1 4.9C23 8.8 23 15.1 19.1 19" stroke="#ff6b3d"/></svg>
+      <span class="lbl" data-i18n="radio">Radio</span><small id="homeNow"></small><small class="s2" id="homeNow2"></small>
+    </button>
+    <button class="tile-app" id="goBorder" aria-label="Granice">
+      <span class="dotl" id="homeXdot"></span>
+      <svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 20.5h21" stroke="#7a8394"/><rect x="3" y="6" width="3.2" height="14.5" rx="1" fill="#2a303b" stroke="currentColor"/><g class="ar"><path d="M6 9h16.5" stroke="#fff" stroke-width="2.6"/><path d="M9 9h3M15 9h3M21 9h1.5" stroke="#ff4d3d" stroke-width="2.6"/></g><g class="cr"><rect x="9" y="15.2" width="8" height="3.6" rx="1.4" fill="#3b82f6" stroke="none"/><circle cx="11" cy="19" r="1.1" fill="#111" stroke="none"/><circle cx="15" cy="19" r="1.1" fill="#111" stroke="none"/></g></svg>
+      <span class="lbl" data-i18n="border">Granice</span><small id="homeX"></small><small class="s2" id="homeX2"></small>
+    </button>
+  </div>
+</section>
+
+<div id="onb"></div>
+
+<!-- ===== Zemlja ===== -->
+<section class="view" id="v-country">
+  <div class="top"><span></span><h2 data-i18n="pick_country">Izaberi državu</h2><span></span></div>
+  <div class="scrollv">
+    <div id="flagsWrap">
+      <input type="search" class="search" id="flagSearch" data-i18n-ph="find_country" placeholder="Pronađi državu…">
+      <div class="flags-grid" id="flagsGrid"></div>
     </div>
-
-    <div class="container">
-        
-        <!-- EKRAN 1: PRIJAVA -->
-        <div id="view-login" class="view active">
-            <div class="login-box">
-                <h2>Unesite lozinku</h2>
-                <input type="password" id="input-password" placeholder="Lozinka">
-                <button class="btn btn-blue" onclick="proveriLozinku()">Prijavi se</button>
-                <p id="login-error" style="color:#ef4444; font-size:14px; display:none;">Pogrešna lozinka!</p>
-            </div>
-        </div>
-
-        <!-- EKRAN 2: GLAVNI MENI -->
-        <div id="view-menu" class="view">
-            <div class="menu-buttons">
-                <button class="btn btn-blue" onclick="otvoriIzlaznost()">Unos Izlaznosti</button>
-                <button class="btn btn-orange" onclick="otvoriRezultate()">Unos Rezultata</button>
-                <button class="btn btn-green" onclick="otvoriIzvestaj()">Izveštaj o izborima</button>
-            </div>
-
-            <div class="stats-box">
-                <h3>Statistika na nivou opštine</h3>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <h2 id="stat-ukupno">0</h2>
-                        <p>UKUPNO BIRAČA</p>
-                    </div>
-                    <div class="stat-item">
-                        <h2 id="stat-izaslo">0</h2>
-                        <p>IZAŠLO BIRAČA</p>
-                    </div>
-                    <div class="stat-item stat-full">
-                        <h2 id="stat-procenat">0%</h2>
-                        <p>PROSEČNA IZLAZNOST</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- EKRAN 3: UNOS IZLAZNOSTI -->
-        <div id="view-izlaznost" class="view">
-            <h2 style="margin-top: 0; color: var(--accent-blue);">Unos Izlaznosti</h2>
-            <select id="select-izlaznost-mesto" onchange="popuniIzlaznostFormu()">
-                <option value="" disabled selected>Izaberite biračko mesto...</option>
-                <!-- Opcije se generišu iz JS-a -->
-            </select>
-
-            <div id="forma-izlaznost" style="display:none; background: var(--bg-card); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
-                <div class="form-group">
-                    <label>Ukupan broj birača na ovom mestu:</label>
-                    <input type="number" id="input-ukupan-broj" placeholder="Unesi ukupan broj">
-                </div>
-                <div class="form-group">
-                    <label>Izašlo birača do ovog preseka:</label>
-                    <input type="number" id="input-izaslo" placeholder="Unesi broj izašlih">
-                </div>
-                <div class="form-group">
-                    <label>Vreme preseka:</label>
-                    <select id="select-vreme">
-                        <option value="06:00">06:00 h</option>
-                        <option value="07:00">07:00 h</option>
-                        <option value="08:00">08:00 h</option>
-                        <option value="09:00">09:00 h</option>
-                        <option value="10:00">10:00 h</option>
-                        <option value="11:00">11:00 h</option>
-                        <option value="12:00">12:00 h</option>
-                        <option value="13:00">13:00 h</option>
-                        <option value="14:00">14:00 h</option>
-                        <option value="15:00">15:00 h</option>
-                        <option value="16:00">16:00 h</option>
-                        <option value="17:00">17:00 h</option>
-                        <option value="18:00">18:00 h</option>
-                        <option value="19:00">19:00 h</option>
-                        <option value="20:00">20:00 h</option>
-                        <option value="21:00">21:00 h</option>
-                        <option value="22:00">22:00 h (Kraj)</option>
-                    </select>
-                </div>
-                <button class="btn btn-green" id="btn-save-izlaznost" onclick="sacuvajIzlaznost()">Sačuvaj Izlaznost</button>
-            </div>
-        </div>
-
-        <!-- EKRAN 4: UNOS REZULTATA -->
-        <div id="view-rezultati" class="view">
-            <h2 style="margin-top: 0; color: var(--accent-orange);">Unos Rezultata</h2>
-            <select id="select-rezultati-mesto" onchange="popuniRezultatiFormu()">
-                <option value="" disabled selected>Izaberite biračko mesto...</option>
-                <!-- Opcije se generišu iz JS-a -->
-            </select>
-
-            <div id="forma-rezultati" style="display:none; background: var(--bg-card); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
-                <p style="font-size:12px; color:var(--text-muted); margin-top:0;">Unesite broj glasova za svaku stranku. Prazna polja se računaju kao 0.</p>
-                <div id="lista-stranaka">
-                    <!-- Stranke se generišu iz JS-a -->
-                </div>
-                <button class="btn btn-green" id="btn-save-rezultati" onclick="sacuvajRezultate()" style="margin-top: 15px;">Sačuvaj Rezultate</button>
-            </div>
-        </div>
-
-        <!-- EKRAN 5: IZVEŠTAJ -->
-        <div id="view-izvestaj" class="view">
-            <h2 style="margin-top: 0; color: var(--accent-green);">Izveštaj o izborima</h2>
-            <div id="izvestaj-content">
-                <!-- Sadržaj izveštaja generiše JS -->
-            </div>
-        </div>
-
+    <div id="otherWrap" style="display:none">
+      <button class="backlink" id="otherBack" data-i18n="back_flags">‹ Nazad na zastave</button>
+      <input type="search" class="search" id="otherQ" data-i18n-ph="find_country" placeholder="Pronađi državu…">
+      <div class="acts" id="otherList"></div>
     </div>
+  </div>
+</section>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+<!-- ===== Spisak radija ===== -->
+<section class="view" id="v-list">
+  <div class="lh"><img id="lhImg" alt="" style="display:none"><span class="gl" id="lhGl">🌍</span><h2 id="lhName">Radio</h2></div>
+  <div class="sbar">
+    <input type="search" id="q" data-i18n-ph="find_station" placeholder="Traži radio stanicu…">
+    <select id="tag" aria-label="Žanr">
+      <option value="" data-i18n="genre">Žanr</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="folk">Folk</option>
+      <option value="news" data-i18n="g_news">Vesti</option><option value="dance">Dance</option><option value="hip hop">Hip hop</option>
+      <option value="jazz">Jazz</option><option value="classical" data-i18n="g_classic">Klasika</option><option value="talk" data-i18n="g_talk">Talk</option>
+    </select>
+    <button class="go" id="qGo" data-i18n="search">Traži</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-tab="all" class="on" data-i18n="tab_all">Stanice</button><button data-tab="FAV" data-i18n="tab_fav">★ Favoriti</button><button data-tab="REC" data-i18n="tab_rec">🕘 Nedavno</button>
+  </div>
+  <div class="list" id="rList"></div>
+</section>
 
-        const firebaseConfig = {
-            databaseURL: "https://daxgame-ad90a-default-rtdb.europe-west1.firebasedatabase.app/"
-        };
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const mestaRef = ref(db, 'biracka_mesta');
+<!-- ===== Svira ===== -->
+<section class="view" id="v-player">
+  <div class="amb"><i></i><i></i><i></i></div>
+  <div class="pbody">
+    <div class="flag-card" id="flagCard">
+      <img id="heroImg" alt="">
+      <svg class="noflag" id="heroNo" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      <div class="cloth"></div>
+    </div>
+    <div id="pName">—</div>
+    <div id="pSub"></div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="pacts">
+      <button id="pFav" title="Favorit"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg> <span data-i18n="fav">Favorit</span></button>
+      <button id="pSleep" title="Sleep timer">🌙 Sleep</button>
+    </div>
+  </div>
+</section>
 
-        const LOZINKA = "1234"; // OVDE MENJAŠ LOZINKU
-        let globalData = {};
+<!-- ===== Vreme ===== -->
+<section class="view" id="v-weather">
+  <header class="top">
+    <button class="iconb" data-go="home" data-i18n-title="home" title="Početna"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2 data-i18n="weather">Vreme</h2>
+    <button class="iconb" id="wxLoc" data-i18n-title="my_loc" title="Moja lokacija"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></button>
+  </header>
+  <div class="scrollv">
+    <div class="wx-search"><input type="search" class="search" id="wxQ" data-i18n-ph="find_city" placeholder="Pronađi grad…"><div class="wx-res" id="wxRes"></div></div>
+    <div id="wxBody"></div>
+  </div>
+</section>
 
-        const politickeListe = [
-            "Aleksandar Vučić - Ujedinjena Srbija", "Ivica Dačić - Faktor stabilnosti", "Studentska lista - Studenti pobeđuju",
-            "Radim Ljajić - Ljudski", "Savez vojvođanskih Mađara - Dr Balint Pastor", "Usame Zukorlić - Pokret za ujedinjenje",
-            "Ruska stranka - Srbija u Briksu - Slobodan Nikolić", "Autentična desnica - Dr Miloš Jovanović", "Evropska Srbija - Marinika Tepić - Zdravko Ponoš",
-            "SDA Sanžaka - Čuvari Sandžaka", "Bogoljub Karić - Pokret snaga Srbije", "Liberalno zelena stranka - Za slobodnu i čistiju Srbiju",
-            "Biram pravu - Biram budućnost - Koalicija snaga...", "Stranka rusko-srpskog jedinstva - Rusi i Srbi braća zauvek",
-            "Ćale ovo je za tebe - Petar Đurić", "Vladimir Gajić - Alternativa za Srbiju", "Albanska koalicija", "Majka Srbija - Gruda"
-        ];
+<!-- ===== Granični prelazi ===== -->
+<section class="view" id="v-border">
+  <header class="top">
+    <button class="iconb" data-go="home" data-i18n-title="home" title="Početna"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2 data-i18n="border_title">Granični prelazi</h2>
+    <button class="iconb" id="gxLoc" title="Lokacije prelaza"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+    <button class="iconb" id="gxRefresh" title="Osveži"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+  </header>
+  <div id="toast"></div>
+  <div class="scrollv" id="gxScroll">
+    <div class="gx-route">
+      <button class="gx-c" id="gxFrom"><small data-i18n="from">Iz</small><img alt=""><b></b></button>
+      <button class="gx-swap" id="gxSwap" data-i18n-title="swap" title="Zameni pravac">⇄</button>
+      <button class="gx-c" id="gxTo"><small data-i18n="to">U</small><img alt=""><b></b></button>
+    </div>
+    <div class="gx-sum" id="gxSum"></div>
+    <div class="gx-where" id="gxWhere" style="display:none"></div>
+    <div id="gxList"></div>
+  </div>
+  <div id="bMenu">
+    <div id="bRun">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="ringP" cx="60" cy="60" r="52"/></svg><div class="rtime" id="rTime">00:00</div></div>
+      <div class="rinfo"><div id="rName"></div><div id="rAvg"></div><div class="road"><div class="car" id="car">🚗</div></div></div>
+    </div>
+    <div class="nbtns"><button class="stop" id="bmEnd" data-i18n="end_cross">■ Kraj prelaska</button><button id="bmCancel" data-i18n="cancel">Odustani</button></div>
+  </div>
+</section>
 
-        // LOGIKA ZA MENJANJE EKRANA (NAVIGACIJA)
-        window.prikaziEkran = function(idEkrana) {
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById(idEkrana).classList.add('active');
-            
-            const btnBack = document.getElementById('btn-back');
-            if(idEkrana === 'view-login' || idEkrana === 'view-menu') {
-                btnBack.style.display = 'none';
-            } else {
-                btnBack.style.display = 'block';
-            }
-        };
+<!-- ===== Traka radija + dugmići ===== -->
+<div id="dock">
+  <div id="strip">
+    <div class="mini-art"><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><circle cx="12" cy="12" r="2"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><img id="nowImg" alt=""></div>
+    <div class="t" id="miniInfo"><div id="nowName" data-i18n="no_station">Nijedna stanica</div><div id="status">—</div></div>
+    <button class="ctl" id="prev" title="Prethodna"><svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></svg></button>
+    <button id="play" disabled title="Pusti / pauziraj"><svg id="playIcon" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button class="ctl" id="next" title="Sljedeća"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+  </div>
+  <nav id="dnav">
+    <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="home">Početna</span></button>
+    <button data-go="country"><svg viewBox="0 0 24 24"><path d="M5 22V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg><span data-i18n="zemlja">Zemlja</span></button>
+    <button data-go="list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="spisak">Spisak</span></button>
+  </nav>
+</div>
 
-        window.proveriLozinku = function() {
-            const unos = document.getElementById('input-password').value;
-            if(unos === LOZINKA) {
-                prikaziEkran('view-menu');
-            } else {
-                document.getElementById('login-error').style.display = 'block';
-            }
-        };
+<div id="locv">
+  <header class="top"><button class="iconb" id="locX" title="Nazad"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="lvTitle" data-i18n="loc_title">Lokacije prelaza</h2><span></span></header>
+  <div class="scrollv">
+    <div class="lv-box" id="lvMe"></div>
+    <div class="lv-box" id="lvRadar" style="display:none"></div>
+    <div class="lv-box" id="lvAdmin" style="display:none"><h4>Admin (test)</h4>
+      <input class="search" id="lvIn" inputmode="decimal" placeholder="npr. 48.204973, 14.070437">
+      <div class="lv-btns"><button class="primary" id="lvTest">Postavi test lokaciju</button><button id="lvGps">Koristi GPS</button></div>
+      <div id="lvSel" style="margin-top:10px">Za koordinate prelaza: pritisni ✎ pored prelaza, upiši koordinate gore i pritisni dugme ispod.</div>
+      <div class="lv-btns"><button id="lvSetC" disabled>Snimi koordinate prelaza</button><button id="lvHere" disabled>Moja lokacija → prelaz</button></div>
+      <div class="lv-btns"><button id="lvClrC" disabled>Obriši moje koordinate</button><button id="lvFill">Pronađi koordinate (online)</button></div>
+      <div id="lvFillSt" style="margin-top:8px"></div>
+      <h4 style="margin-top:14px">Otključano po ovim koordinatama</h4><div id="lvUnlock"></div>
+      <div class="lv-btns"><button id="lvLock">Zaključaj admin</button></div>
+    </div>
+    <div id="lvList"></div>
+  </div>
+</div>
 
-        window.otvoriIzlaznost = function() {
-            document.getElementById('select-izlaznost-mesto').value = "";
-            document.getElementById('forma-izlaznost').style.display = 'none';
-            prikaziEkran('view-izlaznost');
-        };
+<div id="fpick">
+  <header class="top"><button class="iconb" id="fpX" title="Nazad"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="fpT">Izaberi državu</h2><span></span></header>
+  <div class="scrollv"><input type="search" class="search" id="fpQ" placeholder="Pronađi državu…"><div class="flags-grid" id="fpG"></div></div>
+</div>
 
-        window.otvoriRezultate = function() {
-            document.getElementById('select-rezultati-mesto').value = "";
-            document.getElementById('forma-rezultati').style.display = 'none';
-            generisiPoljaZaStranke();
-            prikaziEkran('view-rezultati');
-        };
+<div id="dlg"><div class="box"><h3 id="dlgH"></h3><div id="dlgT"></div><div id="dlgF"></div>
+  <div class="row2"><button id="dlgNo">Otkaži</button><button class="primary" id="dlgOk">U redu</button></div></div></div>
 
-        window.otvoriIzvestaj = function() {
-            generisiIzvestaj();
-            prikaziEkran('view-izvestaj');
-        };
+<audio id="audio" preload="none" playsinline webkit-playsinline></audio>
 
-        // GENERISANJE PADAJUĆIH MENIJA I STATISTIKE
-        onValue(mestaRef, (snapshot) => {
-            const data = snapshot.val();
-            if (!data) return;
-            globalData = data;
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function load(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+// Dijalog unutar aplikacije (umesto prozorčića pregledača)
+function ask({ title, text = "", fields = [], ok = tx("ok"), cancel = tx("dlg_cancel") }){
+  return new Promise(res => {
+    $("dlgH").textContent = title; $("dlgT").textContent = text; $("dlgT").style.display = text ? "" : "none";
+    $("dlgOk").textContent = ok; $("dlgNo").textContent = cancel; $("dlgNo").style.display = cancel ? "" : "none";
+    const F = $("dlgF"); F.innerHTML = "";
+    const inputs = fields.map(f => {
+      const w = document.createElement("div"); w.style.marginBottom = "8px";
+      w.innerHTML = `<label>${esc(f.label)}</label>`;
+      const i = document.createElement("input"); i.className = "search"; i.value = f.value || ""; i.placeholder = f.placeholder || ""; i.autocomplete = "off"; i.autocapitalize = "none"; i.spellcheck = false;
+      w.append(i); F.append(w); return i;
+    });
+    const close = v => { $("dlg").classList.remove("on"); $("dlgOk").onclick = $("dlgNo").onclick = null; res(v); };
+    $("dlgOk").onclick = () => close(fields.length ? inputs.map(i => i.value.trim()) : true);
+    $("dlgNo").onclick = () => close(null);
+    $("dlg").classList.add("on");
+    if (inputs[0]) setTimeout(() => inputs[0].focus(), 80);
+  });
+}
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-            let sortiranaMesta = Object.keys(data).sort((a,b) => parseInt(data[a].broj) - parseInt(data[b].broj));
-            
-            let opcijeHtml = `<option value="" disabled selected>Izaberite biračko mesto...</option>`;
-            let opstinaUpisano = 0;
-            let opstinaIzaslo = 0;
-
-            sortiranaMesta.forEach(id => {
-                let mesto = data[id];
-                opcijeHtml += `<option value="${id}">${mesto.broj}. ${mesto.naziv}</option>`;
-                opstinaUpisano += parseInt(mesto.ukupan_broj) || 0;
-                opstinaIzaslo += parseInt(mesto.izaslo) || 0;
-            });
-
-            // Čuvanje trenutnog izbora
-            let trenIzlaznost = document.getElementById('select-izlaznost-mesto').value;
-            let trenRezultati = document.getElementById('select-rezultati-mesto').value;
-
-            document.getElementById('select-izlaznost-mesto').innerHTML = opcijeHtml;
-            document.getElementById('select-rezultati-mesto').innerHTML = opcijeHtml;
-
-            if(trenIzlaznost) document.getElementById('select-izlaznost-mesto').value = trenIzlaznost;
-            if(trenRezultati) document.getElementById('select-rezultati-mesto').value = trenRezultati;
-
-            // Osvežavanje statistike u meniju
-            document.getElementById('stat-ukupno').innerText = opstinaUpisano;
-            document.getElementById('stat-izaslo').innerText = opstinaIzaslo;
-            let proc = opstinaUpisano > 0 ? ((opstinaIzaslo / opstinaUpisano) * 100).toFixed(1) : 0;
-            document.getElementById('stat-procenat').innerText = proc + "%";
-
-            // Osveži izveštaj uživo ako je otvoren
-            if (document.getElementById('view-izvestaj').classList.contains('active')) {
-                generisiIzvestaj();
-            }
-        });
-
-        // LOGIKA ZA EKRAN: IZVEŠTAJ
-        window.generisiIzvestaj = function() {
-            if (!globalData) return;
-            
-            let opstinaUpisano = 0;
-            let opstinaIzaslo = 0;
-            let ukupniRezultati = {};
-            politickeListe.forEach((_, i) => ukupniRezultati[i] = 0);
-            
-            let sortiranaMestaKeys = Object.keys(globalData).sort((a,b) => parseInt(globalData[a].broj) - parseInt(globalData[b].broj));
-            let mestaHtml = "";
-
-            sortiranaMestaKeys.forEach(id => {
-                let mesto = globalData[id];
-                let upisano = parseInt(mesto.ukupan_broj) || 0;
-                let izaslo = parseInt(mesto.izaslo) || 0;
-                
-                opstinaUpisano += upisano;
-                opstinaIzaslo += izaslo;
-                
-                let mestoRezultati = [];
-                let mestoVazecih = 0;
-                
-                if(mesto.rezultati) {
-                    Object.keys(mesto.rezultati).forEach(idx => {
-                        let glasovi = parseInt(mesto.rezultati[idx]) || 0;
-                        ukupniRezultati[idx] += glasovi;
-                        if(glasovi > 0) {
-                            mestoRezultati.push({ime: politickeListe[idx], glasovi: glasovi});
-                            mestoVazecih += glasovi;
-                        }
-                    });
-                }
-                
-                mestoRezultati.sort((a,b) => b.glasovi - a.glasovi);
-                let mestoRezHtml = "";
-                mestoRezultati.forEach(r => {
-                    mestoRezHtml += `
-                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding:6px 0;">
-                        <span style="font-size:12px; color:var(--text-muted);">${r.ime}</span>
-                        <span style="font-weight:bold; color:var(--accent-blue);">${r.glasovi}</span>
-                    </div>`;
-                });
-                
-                let procenat = upisano > 0 ? ((izaslo / upisano)*100).toFixed(1) : 0;
-                
-                mestaHtml += `
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:15px; margin-bottom:15px;">
-                    <h3 style="margin:0 0 10px 0; font-size:16px; color:var(--text-main);">${mesto.broj}. ${mesto.naziv}</h3>
-                    <div style="display:flex; justify-content:space-between; background:rgba(0,0,0,0.2); padding:8px; border-radius:6px; font-size:12px; margin-bottom:10px;">
-                        <span>Upisano: <strong>${upisano}</strong></span>
-                        <span>Izašlo: <strong style="color:var(--accent-orange);">${izaslo} (${procenat}%)</strong></span>
-                    </div>
-                    <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">Važećih glasova: <strong style="color:white;">${mestoVazecih}</strong></div>
-                    <div style="max-height: 180px; overflow-y: auto;">
-                        ${mestoRezHtml ? mestoRezHtml : '<div style="font-size:12px; color:gray; font-style:italic;">Nema unetih rezultata</div>'}
-                    </div>
-                </div>`;
-            });
-
-            // Priprema ukupnih rezultata
-            let totalRezArr = [];
-            let ukupnoVazecih = 0;
-            Object.keys(ukupniRezultati).forEach(idx => {
-                if(ukupniRezultati[idx] > 0) {
-                    totalRezArr.push({ime: politickeListe[idx], glasovi: ukupniRezultati[idx]});
-                    ukupnoVazecih += ukupniRezultati[idx];
-                }
-            });
-            totalRezArr.sort((a,b) => b.glasovi - a.glasovi);
-            
-            let totalRezHtml = "";
-            totalRezArr.forEach((r, index) => {
-                totalRezHtml += `
-                <div style="display:flex; justify-content:space-between; background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; margin-bottom:6px; border:1px solid var(--border-color);">
-                    <span style="font-size:13px;"><strong>${index + 1}.</strong> ${r.ime}</span>
-                    <span style="font-weight:bold; color:var(--accent-orange); font-size:16px;">${r.glasovi}</span>
-                </div>`;
-            });
-
-            let totalProc = opstinaUpisano > 0 ? ((opstinaIzaslo/opstinaUpisano)*100).toFixed(1) : 0;
-
-            let finalHtml = `
-                <div style="background:var(--bg-card); border:1px solid var(--accent-green); border-radius:12px; padding:15px; margin-bottom:25px;">
-                    <h3 style="margin:0 0 15px 0; text-align:center; color:var(--accent-green);">ZBIRNO - CELA OPŠTINA</h3>
-                    
-                    <div style="display:flex; justify-content:space-between; text-align:center; margin-bottom:15px; background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.3); padding:10px; border-radius:8px;">
-                        <div><div style="font-size:11px; color:var(--text-muted);">UPISANO</div><div style="font-weight:bold; font-size:16px;">${opstinaUpisano}</div></div>
-                        <div><div style="font-size:11px; color:var(--text-muted);">IZAŠLO</div><div style="font-weight:bold; font-size:16px;">${opstinaIzaslo}</div></div>
-                        <div><div style="font-size:11px; color:var(--text-muted);">PROCENAT</div><div style="font-weight:bold; font-size:16px; color:var(--accent-blue);">${totalProc}%</div></div>
-                    </div>
-                    
-                    <div style="font-size:13px; color:var(--text-muted); margin-bottom:15px; text-align:center; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
-                        Ukupno važećih glasova: <strong style="color:white; font-size:16px;">${ukupnoVazecih}</strong>
-                    </div>
-                    
-                    ${totalRezHtml ? totalRezHtml : '<div style="text-align:center; font-size:12px; color:gray;">Nema unetih rezultata u opštini</div>'}
-                </div>
-                
-                <h3 style="color:var(--text-muted); font-size:16px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:5px; text-transform:uppercase;">Izveštaj po mestima</h3>
-                ${mestaHtml}
-            `;
-
-            document.getElementById('izvestaj-content').innerHTML = finalHtml;
-        };
-
-        // LOGIKA ZA EKRAN: IZLAZNOST
-        window.popuniIzlaznostFormu = function() {
-            let id = document.getElementById('select-izlaznost-mesto').value;
-            if(!id) return;
-            
-            let mesto = globalData[id];
-            document.getElementById('input-ukupan-broj').value = mesto.ukupan_broj || "";
-            document.getElementById('input-izaslo').value = mesto.izaslo || "";
-            
-            if(mesto.vreme_update) {
-                document.getElementById('select-vreme').value = mesto.vreme_update;
-            }
-            
-            document.getElementById('forma-izlaznost').style.display = 'block';
-        };
-
-        window.sacuvajIzlaznost = function() {
-            let id = document.getElementById('select-izlaznost-mesto').value;
-            let upisano = document.getElementById('input-ukupan-broj').value;
-            let izaslo = document.getElementById('input-izaslo').value;
-            let vreme = document.getElementById('select-vreme').value;
-
-            const updateData = {
-                ukupan_broj: parseInt(upisano) || 0,
-                izaslo: parseInt(izaslo) || 0,
-                vreme_update: vreme
-            };
-
-            const btn = document.getElementById('btn-save-izlaznost');
-            btn.innerText = "Čuvanje...";
-            update(ref(db, 'biracka_mesta/' + id), updateData).then(() => {
-                btn.innerText = "Uspešno sačuvano!";
-                btn.style.background = "#3b82f6";
-                setTimeout(() => { btn.innerText = "Sačuvaj Izlaznost"; btn.style.background = "var(--accent-green)"; }, 2000);
-            });
-        };
-
-        // LOGIKA ZA EKRAN: REZULTATI
-        function generisiPoljaZaStranke() {
-            let html = "";
-            politickeListe.forEach((ime, idx) => {
-                html += `
-                    <div class="party-row">
-                        <label>${idx + 1}. ${ime}</label>
-                        <input type="number" id="rez-${idx}" min="0" placeholder="0">
-                    </div>
-                `;
-            });
-            document.getElementById('lista-stranaka').innerHTML = html;
-        }
-
-        window.popuniRezultatiFormu = function() {
-            let id = document.getElementById('select-rezultati-mesto').value;
-            if(!id) return;
-            
-            let mesto = globalData[id];
-            
-            politickeListe.forEach((_, idx) => {
-                let input = document.getElementById(`rez-${idx}`);
-                if (mesto.rezultati && mesto.rezultati[idx] !== undefined) {
-                    input.value = mesto.rezultati[idx];
-                } else {
-                    input.value = "";
-                }
-            });
-            
-            document.getElementById('forma-rezultati').style.display = 'block';
-        };
-
-        window.sacuvajRezultate = function() {
-            let id = document.getElementById('select-rezultati-mesto').value;
-            let rezultati = {};
-            
-            politickeListe.forEach((_, idx) => {
-                let val = document.getElementById(`rez-${idx}`).value;
-                if(val && val !== "") {
-                    rezultati[idx] = parseInt(val);
-                }
-            });
-
-            const btn = document.getElementById('btn-save-rezultati');
-            btn.innerText = "Čuvanje...";
-            update(ref(db, 'biracka_mesta/' + id + '/rezultati'), rezultati).then(() => {
-                btn.innerText = "Uspešno sačuvano!";
-                btn.style.background = "#3b82f6";
-                setTimeout(() => { btn.innerText = "Sačuvaj Rezultate"; btn.style.background = "var(--accent-green)"; }, 2000);
-            });
-        };
-    </script>
-</body>
-</html>
+// ---------------- Brend ----------------
+// ---------------- Jezik (i18n) ----------------
+const LANGS = ["sr", "hr", "bs", "me", "mk", "sq", "sl", "bg", "el", "tr", "ro", "hu"];
+const LOC = { sr: "sr-Latn", hr: "hr", bs: "bs", me: "sr-Latn-ME", mk: "mk", sq: "sq", sl: "sl", bg: "bg", el: "el", tr: "tr", ro: "ro", hu: "hu" };
+const MAIN_LANG = { RS: "sr", HR: "hr", BA: "bs", ME: "me", MK: "mk", XK: "sq", AL: "sq", SI: "sl", BG: "bg", GR: "el", TR: "tr", RO: "ro", HU: "hu" };
+const NATIVE = { RS: "Srbija", HR: "Hrvatska", BA: "Bosna i Hercegovina", ME: "Crna Gora", MK: "Северна Македонија", XK: "Kosova", AL: "Shqipëria", SI: "Slovenija", BG: "България", GR: "Ελλάδα", TR: "Türkiye", RO: "România", HU: "Magyarország" };
+const CAPITALS = { RS: ["Beograd", 44.8125, 20.4612], HR: ["Zagreb", 45.815, 15.9819], BA: ["Sarajevo", 43.8563, 18.4131], ME: ["Podgorica", 42.4304, 19.2594], MK: ["Скопје", 41.9981, 21.4254], XK: ["Prishtina", 42.6629, 21.1655], AL: ["Tirana", 41.3275, 19.8187], SI: ["Ljubljana", 46.0569, 14.5058], BG: ["София", 42.6977, 23.3219], GR: ["Αθήνα", 37.9838, 23.7275], TR: ["Ankara", 39.9334, 32.8597], RO: ["București", 44.4268, 26.1025], HU: ["Budapest", 47.4979, 19.0402] };
+const I18N = {"sr": {"onb_title": "Dobrodošao u Balkanero", "onb_sub": "Izaberi svoju glavnu državu. Prema njoj biramo jezik, vreme i prelaze.", "onb_hint": "Možeš da promeniš u svakom trenutku – dodirni zastavu gore.", "main_country": "Glavna država", "hello_m": "Dobro jutro", "hello_d": "Dobar dan", "hello_e": "Dobro veče", "hello_n": "Laku noć", "radio": "Radio", "radio_pick": "Izaberi stanicu", "radio_live": "Svira uživo", "radio_pause": "Pauzirano", "weather": "Vreme", "border": "Granice", "border_sub": "Prelazi i čekanje", "best": "Najbrže: {0} · {1}", "n_cross": "{0} prelaza", "in_progress": "u toku", "home": "Početna", "border_title": "Granični prelazi", "pick_country": "Izaberi državu", "find_country": "Pronađi državu…", "find_city": "Pronađi grad…", "find_station": "Traži radio stanicu…", "search": "Traži", "tab_all": "Stanice", "tab_fav": "★ Favoriti", "tab_rec": "🕘 Nedavno", "from": "Iz", "to": "U", "swap": "Zameni pravac", "route": "{0} → {1} · {2} prelaza", "no_cross": "Nema prelaza za ovaj pravac.", "no_reports": "Još nema prijava za ovaj pravac", "avg": "Prosek", "reports": "prijava", "last1h": "poslednji 1 h", "avg1h": "Prosek 1 h", "no_rep_short": "nema prijava", "start": "▶ Pokreni tajmer", "map": "Mapa ↗", "end_cross": "■ Kraj prelaska", "cancel": "Odustani", "hours": "Radno vreme", "last_times": "Poslednja vremena (najstarije → najnovije)", "far": "Dalje od 7 km", "running": "Tajmer već radi", "now": "Sada", "today": "Danas", "feels": "Oseća se {0}°", "wind": "Vetar {0} km/h", "humid": "Vlažnost {0}%", "locating": "Tražim lokaciju…", "loading": "Učitavam…", "just_now": "upravo sada", "ago_min": "pre {0} min", "ago_h": "pre {0} h", "ago_d": "pre {0} d", "closed_until": "zatvoreno do {0}", "w_clear": "Vedro", "w_mclear": "Pretežno vedro", "w_partly": "Delimično oblačno", "w_cloudy": "Oblačno", "w_fog": "Magla", "w_dr_l": "Slaba rosulja", "w_dr": "Rosulja", "w_dr_h": "Jaka rosulja", "w_dr_f": "Ledena rosulja", "w_rain_l": "Slaba kiša", "w_rain": "Kiša", "w_rain_h": "Jaka kiša", "w_rain_f": "Ledena kiša", "w_snow_l": "Slab sneg", "w_snow": "Sneg", "w_snow_h": "Jak sneg", "w_snow_g": "Sitan sneg", "w_show": "Pljuskovi", "w_show_h": "Jaki pljuskovi", "w_snow_sh": "Snežni pljuskovi", "w_thun": "Grmljavina", "w_thun_h": "Grmljavina sa gradom", "ok": "U redu", "dlg_cancel": "Otkaži", "back_flags": "‹ Nazad na zastave", "genre": "Žanr", "g_news": "Vesti", "g_classic": "Klasika", "g_talk": "Razgovor", "no_station": "Nijedna stanica", "zemlja": "Zemlja", "spisak": "Spisak", "list_err": "Lista se nije učitala. Proveri vezu.", "no_results": "Nema rezultata.", "type_hint": "Upiši naziv ili izaberi žanr.", "load_err": "Greška pri učitavanju.", "retry": "Pokušaj ponovo", "no_fav": "Još nema favorita.", "no_rec": "Još nema slušanih stanica.", "no_stations": "Nema stanica za ovaj izbor.", "live_radio": "Radio uživo", "fav": "Favorit", "sleep_off": "Sleep timer: ugašeno", "buffering": "Učitavanje…", "connecting": "Povezivanje…", "tap_play": "Dodirni play", "play_hint": "Pritisni play", "stream_err": "Stream nedostupan — probaj drugu stanicu", "wx_fail": "Prognoza se nije učitala.", "loc_needed": "Uključi lokaciju za vreme", "crossing": "Granični prelaz", "pick_from": "Iz koje države kreneš", "pick_to": "U koju državu ideš", "refreshed": "Osveženo.", "db_deny": "Baza ne dozvoljava čitanje. Proveri pravila.", "db_off": "Baza nije dostupna, prikazujem sačuvana vremena.", "radar_unknown": "Lokacija nije poznata.", "radar_search": "Tražim najbliži prelaz…", "radar_none_t": "Nema koordinata", "radar_none_d": "Prelazi ovog pravca nemaju koordinate.", "radar_at": "Na prelazu", "radar_nearest": "Najbliži prelaz", "dirs": "sever|severoistok|istok|jugoistok|jug|jugozapad|zapad|severozapad", "where_at": "Na prelazu: {0} ({1})", "where_near": "Najbliži u ovom pravcu: {0} · {1}", "where_none": "Nijedan prelaz u ovom pravcu nema koordinate", "my_loc": "Moja lokacija", "accuracy": "tačnost ±{0} m", "loc_unknown": "Lokacija nije poznata. Dozvoli lokaciju.", "gps_off": "GPS nije dostupan", "loc_title": "Lokacije prelaza", "coords_count": "{0} od {1} prelaza ({2}) ima koordinate · krug {3} km", "rav_avg": "Prosek {0} · ostalo oko {1}", "rav_long": "Prosek {0} · čekaš duže od proseka", "rav_none": "Još nema proseka za ovaj pravac", "start_noloc_t": "Lokacija nije dostupna", "start_noloc_d": "Tajmer se može pokrenuti samo kad si u krugu od 7 km od prelaza. Uključi lokaciju i pokušaj ponovo.", "start_far_t": "Predaleko od prelaza", "start_far_d": "Udaljen si {0} od prelaza „{1}“. Tajmer se može pokrenuti u krugu od 7 km.", "saved": "Prelazak je trajao {0}. Upisano u zajedničku bazu, hvala.", "pending": "Prelazak: {0}. Baza nije primila upis, sačuvano na telefonu pa ću pokušati ponovo.", "too_short": "Prelazak je kraći od 1 minuta, ne računa se u prosek.", "cancel_t": "Odustati?", "cancel_d": "Vreme neće biti upisano.", "cancel_ok": "Odustani od merenja", "cancel_no": "Nastavi"}, "hr": {"onb_title": "Dobro došao u Balkanero", "onb_sub": "Odaberi svoju glavnu državu. Prema njoj biramo jezik, vrijeme i prijelaze.", "onb_hint": "Možeš promijeniti u svakom trenutku – dodirni zastavu gore.", "main_country": "Glavna država", "hello_m": "Dobro jutro", "hello_d": "Dobar dan", "hello_e": "Dobra večer", "hello_n": "Laku noć", "radio": "Radio", "radio_pick": "Odaberi postaju", "radio_live": "Svira uživo", "radio_pause": "Pauzirano", "weather": "Vrijeme", "border": "Granice", "border_sub": "Prijelazi i čekanje", "best": "Najbrže: {0} · {1}", "n_cross": "{0} prijelaza", "in_progress": "u tijeku", "home": "Početna", "border_title": "Granični prijelazi", "pick_country": "Odaberi državu", "find_country": "Pronađi državu…", "find_city": "Pronađi grad…", "find_station": "Traži radijsku postaju…", "search": "Traži", "tab_all": "Postaje", "tab_fav": "★ Favoriti", "tab_rec": "🕘 Nedavno", "from": "Iz", "to": "U", "swap": "Zamijeni smjer", "route": "{0} → {1} · {2} prijelaza", "no_cross": "Nema prijelaza za ovaj smjer.", "no_reports": "Još nema prijava za ovaj smjer", "avg": "Prosjek", "reports": "prijava", "last1h": "zadnji 1 h", "avg1h": "Prosjek 1 h", "no_rep_short": "nema prijava", "start": "▶ Pokreni mjerač", "map": "Karta ↗", "end_cross": "■ Kraj prelaska", "cancel": "Odustani", "hours": "Radno vrijeme", "last_times": "Zadnja vremena (najstarije → najnovije)", "far": "Dalje od 7 km", "running": "Mjerač već radi", "now": "Sada", "today": "Danas", "feels": "Osjeća se {0}°", "wind": "Vjetar {0} km/h", "humid": "Vlaga {0}%", "locating": "Tražim lokaciju…", "loading": "Učitavam…", "just_now": "upravo sada", "ago_min": "prije {0} min", "ago_h": "prije {0} h", "ago_d": "prije {0} d", "closed_until": "zatvoreno do {0}", "w_clear": "Vedro", "w_mclear": "Pretežno vedro", "w_partly": "Djelomično oblačno", "w_cloudy": "Oblačno", "w_fog": "Magla", "w_dr_l": "Slaba rosulja", "w_dr": "Rosulja", "w_dr_h": "Jaka rosulja", "w_dr_f": "Ledena rosulja", "w_rain_l": "Slaba kiša", "w_rain": "Kiša", "w_rain_h": "Jaka kiša", "w_rain_f": "Ledena kiša", "w_snow_l": "Slab snijeg", "w_snow": "Snijeg", "w_snow_h": "Jak snijeg", "w_snow_g": "Sitan snijeg", "w_show": "Pljuskovi", "w_show_h": "Jaki pljuskovi", "w_snow_sh": "Snježni pljuskovi", "w_thun": "Grmljavina", "w_thun_h": "Grmljavina s tučom", "ok": "U redu", "dlg_cancel": "Otkaži", "back_flags": "‹ Natrag na zastave", "genre": "Žanr", "g_news": "Vijesti", "g_classic": "Klasika", "g_talk": "Razgovor", "no_station": "Nijedna postaja", "zemlja": "Zemlja", "spisak": "Popis", "list_err": "Popis se nije učitao. Provjeri vezu.", "no_results": "Nema rezultata.", "type_hint": "Upiši naziv ili odaberi žanr.", "load_err": "Pogreška pri učitavanju.", "retry": "Pokušaj ponovno", "no_fav": "Još nema favorita.", "no_rec": "Još nema slušanih postaja.", "no_stations": "Nema postaja za ovaj odabir.", "live_radio": "Radio uživo", "fav": "Favorit", "sleep_off": "Sleep timer: ugašeno", "buffering": "Učitavanje…", "connecting": "Povezivanje…", "tap_play": "Dodirni play", "play_hint": "Pritisni play", "stream_err": "Stream nedostupan — probaj drugu postaju", "wx_fail": "Prognoza se nije učitala.", "loc_needed": "Uključi lokaciju za vrijeme", "crossing": "Granični prijelaz", "pick_from": "Iz koje države kreneš", "pick_to": "U koju državu ideš", "refreshed": "Osvježeno.", "db_deny": "Baza ne dopušta čitanje. Provjeri pravila.", "db_off": "Baza nije dostupna, prikazujem spremljena vremena.", "radar_unknown": "Lokacija nije poznata.", "radar_search": "Tražim najbliži prijelaz…", "radar_none_t": "Nema koordinata", "radar_none_d": "Prijelazi ovog smjera nemaju koordinate.", "radar_at": "Na prijelazu", "radar_nearest": "Najbliži prijelaz", "dirs": "sjever|sjeveroistok|istok|jugoistok|jug|jugozapad|zapad|sjeverozapad", "where_at": "Na prijelazu: {0} ({1})", "where_near": "Najbliži u ovom smjeru: {0} · {1}", "where_none": "Nijedan prijelaz u ovom smjeru nema koordinate", "my_loc": "Moja lokacija", "accuracy": "točnost ±{0} m", "loc_unknown": "Lokacija nije poznata. Dopusti lokaciju.", "gps_off": "GPS nije dostupan", "loc_title": "Lokacije prijelaza", "coords_count": "{0} od {1} prijelaza ({2}) ima koordinate · krug {3} km", "rav_avg": "Prosjek {0} · ostalo oko {1}", "rav_long": "Prosjek {0} · čekaš dulje od prosjeka", "rav_none": "Još nema prosjeka za ovaj smjer", "start_noloc_t": "Lokacija nije dostupna", "start_noloc_d": "Mjerač se može pokrenuti samo kad si u krugu od 7 km od prijelaza. Uključi lokaciju i pokušaj ponovno.", "start_far_t": "Predaleko od prijelaza", "start_far_d": "Udaljen si {0} od prijelaza „{1}“. Mjerač se može pokrenuti u krugu od 7 km.", "saved": "Prijelaz je trajao {0}. Upisano u zajedničku bazu, hvala.", "pending": "Prijelaz: {0}. Baza nije primila upis, spremljeno na telefonu pa ću pokušati ponovno.", "too_short": "Prijelaz je kraći od 1 minute, ne računa se u prosjek.", "cancel_t": "Odustati?", "cancel_d": "Vrijeme neće biti upisano.", "cancel_ok": "Odustani od mjerenja", "cancel_no": "Nastavi"}, "bs": {"onb_title": "Dobro došao u Balkanero", "onb_sub": "Odaberi svoju glavnu državu. Prema njoj biramo jezik, vrijeme i prelaze.", "onb_hint": "Možeš promijeniti u svakom trenutku – dodirni zastavu gore.", "main_country": "Glavna država", "hello_m": "Dobro jutro", "hello_d": "Dobar dan", "hello_e": "Dobro veče", "hello_n": "Laku noć", "radio": "Radio", "radio_pick": "Odaberi stanicu", "radio_live": "Svira uživo", "radio_pause": "Pauzirano", "weather": "Vrijeme", "border": "Granice", "border_sub": "Prelazi i čekanje", "best": "Najbrže: {0} · {1}", "n_cross": "{0} prelaza", "in_progress": "u toku", "home": "Početna", "border_title": "Granični prelazi", "pick_country": "Odaberi državu", "find_country": "Pronađi državu…", "find_city": "Pronađi grad…", "find_station": "Traži radio stanicu…", "search": "Traži", "tab_all": "Stanice", "tab_fav": "★ Favoriti", "tab_rec": "🕘 Nedavno", "from": "Iz", "to": "U", "swap": "Zamijeni smjer", "route": "{0} → {1} · {2} prelaza", "no_cross": "Nema prelaza za ovaj smjer.", "no_reports": "Još nema prijava za ovaj smjer", "avg": "Prosjek", "reports": "prijava", "last1h": "zadnji 1 h", "avg1h": "Prosjek 1 h", "no_rep_short": "nema prijava", "start": "▶ Pokreni tajmer", "map": "Mapa ↗", "end_cross": "■ Kraj prelaska", "cancel": "Odustani", "hours": "Radno vrijeme", "last_times": "Zadnja vremena (najstarije → najnovije)", "far": "Dalje od 7 km", "running": "Tajmer već radi", "now": "Sada", "today": "Danas", "feels": "Osjeća se {0}°", "wind": "Vjetar {0} km/h", "humid": "Vlažnost {0}%", "locating": "Tražim lokaciju…", "loading": "Učitavam…", "just_now": "upravo sada", "ago_min": "prije {0} min", "ago_h": "prije {0} h", "ago_d": "prije {0} d", "closed_until": "zatvoreno do {0}", "w_clear": "Vedro", "w_mclear": "Pretežno vedro", "w_partly": "Djelimično oblačno", "w_cloudy": "Oblačno", "w_fog": "Magla", "w_dr_l": "Slaba rosulja", "w_dr": "Rosulja", "w_dr_h": "Jaka rosulja", "w_dr_f": "Ledena rosulja", "w_rain_l": "Slaba kiša", "w_rain": "Kiša", "w_rain_h": "Jaka kiša", "w_rain_f": "Ledena kiša", "w_snow_l": "Slab snijeg", "w_snow": "Snijeg", "w_snow_h": "Jak snijeg", "w_snow_g": "Sitan snijeg", "w_show": "Pljuskovi", "w_show_h": "Jaki pljuskovi", "w_snow_sh": "Snježni pljuskovi", "w_thun": "Grmljavina", "w_thun_h": "Grmljavina sa gradom", "ok": "U redu", "dlg_cancel": "Otkaži", "back_flags": "‹ Nazad na zastave", "genre": "Žanr", "g_news": "Vijesti", "g_classic": "Klasika", "g_talk": "Razgovor", "no_station": "Nijedna stanica", "zemlja": "Zemlja", "spisak": "Spisak", "list_err": "Spisak se nije učitao. Provjeri vezu.", "no_results": "Nema rezultata.", "type_hint": "Upiši naziv ili odaberi žanr.", "load_err": "Greška pri učitavanju.", "retry": "Pokušaj ponovo", "no_fav": "Još nema favorita.", "no_rec": "Još nema slušanih stanica.", "no_stations": "Nema stanica za ovaj izbor.", "live_radio": "Radio uživo", "fav": "Favorit", "sleep_off": "Sleep timer: ugašeno", "buffering": "Učitavanje…", "connecting": "Povezivanje…", "tap_play": "Dodirni play", "play_hint": "Pritisni play", "stream_err": "Stream nedostupan — probaj drugu stanicu", "wx_fail": "Prognoza se nije učitala.", "loc_needed": "Uključi lokaciju za vrijeme", "crossing": "Granični prelaz", "pick_from": "Iz koje države kreneš", "pick_to": "U koju državu ideš", "refreshed": "Osvježeno.", "db_deny": "Baza ne dozvoljava čitanje. Provjeri pravila.", "db_off": "Baza nije dostupna, prikazujem sačuvana vremena.", "radar_unknown": "Lokacija nije poznata.", "radar_search": "Tražim najbliži prelaz…", "radar_none_t": "Nema koordinata", "radar_none_d": "Prelazi ovog smjera nemaju koordinate.", "radar_at": "Na prelazu", "radar_nearest": "Najbliži prelaz", "dirs": "sjever|sjeveroistok|istok|jugoistok|jug|jugozapad|zapad|sjeverozapad", "where_at": "Na prelazu: {0} ({1})", "where_near": "Najbliži u ovom smjeru: {0} · {1}", "where_none": "Nijedan prelaz u ovom smjeru nema koordinate", "my_loc": "Moja lokacija", "accuracy": "tačnost ±{0} m", "loc_unknown": "Lokacija nije poznata. Dozvoli lokaciju.", "gps_off": "GPS nije dostupan", "loc_title": "Lokacije prelaza", "coords_count": "{0} od {1} prelaza ({2}) ima koordinate · krug {3} km", "rav_avg": "Prosjek {0} · ostalo oko {1}", "rav_long": "Prosjek {0} · čekaš duže od prosjeka", "rav_none": "Još nema prosjeka za ovaj smjer", "start_noloc_t": "Lokacija nije dostupna", "start_noloc_d": "Tajmer se može pokrenuti samo kad si u krugu od 7 km od prelaza. Uključi lokaciju i pokušaj ponovo.", "start_far_t": "Predaleko od prelaza", "start_far_d": "Udaljen si {0} od prelaza „{1}“. Tajmer se može pokrenuti u krugu od 7 km.", "saved": "Prelazak je trajao {0}. Upisano u zajedničku bazu, hvala.", "pending": "Prelazak: {0}. Baza nije primila upis, sačuvano na telefonu pa ću pokušati ponovo.", "too_short": "Prelazak je kraći od 1 minute, ne računa se u prosjek.", "cancel_t": "Odustati?", "cancel_d": "Vrijeme neće biti upisano.", "cancel_ok": "Odustani od mjerenja", "cancel_no": "Nastavi"}, "me": {"onb_title": "Dobrodošao u Balkanero", "onb_sub": "Izaberi svoju glavnu državu. Prema njoj biramo jezik, vrijeme i prelaze.", "onb_hint": "Možeš da promijeniš u svakom trenutku – dodirni zastavu gore.", "main_country": "Glavna država", "hello_m": "Dobro jutro", "hello_d": "Dobar dan", "hello_e": "Dobro veče", "hello_n": "Laku noć", "radio": "Radio", "radio_pick": "Izaberi stanicu", "radio_live": "Svira uživo", "radio_pause": "Pauzirano", "weather": "Vrijeme", "border": "Granice", "border_sub": "Prelazi i čekanje", "best": "Najbrže: {0} · {1}", "n_cross": "{0} prelaza", "in_progress": "u toku", "home": "Početna", "border_title": "Granični prelazi", "pick_country": "Izaberi državu", "find_country": "Pronađi državu…", "find_city": "Pronađi grad…", "find_station": "Traži radio stanicu…", "search": "Traži", "tab_all": "Stanice", "tab_fav": "★ Favoriti", "tab_rec": "🕘 Nedavno", "from": "Iz", "to": "U", "swap": "Zamijeni pravac", "route": "{0} → {1} · {2} prelaza", "no_cross": "Nema prelaza za ovaj pravac.", "no_reports": "Još nema prijava za ovaj pravac", "avg": "Prosjek", "reports": "prijava", "last1h": "posljednji 1 h", "avg1h": "Prosjek 1 h", "no_rep_short": "nema prijava", "start": "▶ Pokreni tajmer", "map": "Mapa ↗", "end_cross": "■ Kraj prelaska", "cancel": "Odustani", "hours": "Radno vrijeme", "last_times": "Posljednja vremena (najstarije → najnovije)", "far": "Dalje od 7 km", "running": "Tajmer već radi", "now": "Sada", "today": "Danas", "feels": "Osjeća se {0}°", "wind": "Vjetar {0} km/h", "humid": "Vlažnost {0}%", "locating": "Tražim lokaciju…", "loading": "Učitavam…", "just_now": "upravo sada", "ago_min": "prije {0} min", "ago_h": "prije {0} h", "ago_d": "prije {0} d", "closed_until": "zatvoreno do {0}", "w_clear": "Vedro", "w_mclear": "Pretežno vedro", "w_partly": "Djelimično oblačno", "w_cloudy": "Oblačno", "w_fog": "Magla", "w_dr_l": "Slaba rosulja", "w_dr": "Rosulja", "w_dr_h": "Jaka rosulja", "w_dr_f": "Ledena rosulja", "w_rain_l": "Slaba kiša", "w_rain": "Kiša", "w_rain_h": "Jaka kiša", "w_rain_f": "Ledena kiša", "w_snow_l": "Slab snijeg", "w_snow": "Snijeg", "w_snow_h": "Jak snijeg", "w_snow_g": "Sitan snijeg", "w_show": "Pljuskovi", "w_show_h": "Jaki pljuskovi", "w_snow_sh": "Snježni pljuskovi", "w_thun": "Grmljavina", "w_thun_h": "Grmljavina sa gradom", "ok": "U redu", "dlg_cancel": "Otkaži", "back_flags": "‹ Nazad na zastave", "genre": "Žanr", "g_news": "Vijesti", "g_classic": "Klasika", "g_talk": "Razgovor", "no_station": "Nijedna stanica", "zemlja": "Zemlja", "spisak": "Spisak", "list_err": "Spisak se nije učitao. Provjeri vezu.", "no_results": "Nema rezultata.", "type_hint": "Upiši naziv ili izaberi žanr.", "load_err": "Greška pri učitavanju.", "retry": "Pokušaj ponovo", "no_fav": "Još nema favorita.", "no_rec": "Još nema slušanih stanica.", "no_stations": "Nema stanica za ovaj izbor.", "live_radio": "Radio uživo", "fav": "Favorit", "sleep_off": "Sleep timer: ugašeno", "buffering": "Učitavanje…", "connecting": "Povezivanje…", "tap_play": "Dodirni play", "play_hint": "Pritisni play", "stream_err": "Stream nedostupan — probaj drugu stanicu", "wx_fail": "Prognoza se nije učitala.", "loc_needed": "Uključi lokaciju za vrijeme", "crossing": "Granični prelaz", "pick_from": "Iz koje države kreneš", "pick_to": "U koju državu ideš", "refreshed": "Osvježeno.", "db_deny": "Baza ne dozvoljava čitanje. Provjeri pravila.", "db_off": "Baza nije dostupna, prikazujem sačuvana vremena.", "radar_unknown": "Lokacija nije poznata.", "radar_search": "Tražim najbliži prelaz…", "radar_none_t": "Nema koordinata", "radar_none_d": "Prelazi ovog pravca nemaju koordinate.", "radar_at": "Na prelazu", "radar_nearest": "Najbliži prelaz", "dirs": "sjever|sjeveroistok|istok|jugoistok|jug|jugozapad|zapad|sjeverozapad", "where_at": "Na prelazu: {0} ({1})", "where_near": "Najbliži u ovom pravcu: {0} · {1}", "where_none": "Nijedan prelaz u ovom pravcu nema koordinate", "my_loc": "Moja lokacija", "accuracy": "tačnost ±{0} m", "loc_unknown": "Lokacija nije poznata. Dozvoli lokaciju.", "gps_off": "GPS nije dostupan", "loc_title": "Lokacije prelaza", "coords_count": "{0} od {1} prelaza ({2}) ima koordinate · krug {3} km", "rav_avg": "Prosjek {0} · ostalo oko {1}", "rav_long": "Prosjek {0} · čekaš duže od prosjeka", "rav_none": "Još nema prosjeka za ovaj pravac", "start_noloc_t": "Lokacija nije dostupna", "start_noloc_d": "Tajmer se može pokrenuti samo kad si u krugu od 7 km od prelaza. Uključi lokaciju i pokušaj ponovo.", "start_far_t": "Predaleko od prelaza", "start_far_d": "Udaljen si {0} od prelaza „{1}“. Tajmer se može pokrenuti u krugu od 7 km.", "saved": "Prelazak je trajao {0}. Upisano u zajedničku bazu, hvala.", "pending": "Prelazak: {0}. Baza nije primila upis, sačuvano na telefonu pa ću pokušati ponovo.", "too_short": "Prelazak je kraći od 1 minuta, ne računa se u prosjek.", "cancel_t": "Odustati?", "cancel_d": "Vrijeme neće biti upisano.", "cancel_ok": "Odustani od mjerenja", "cancel_no": "Nastavi"}, "mk": {"onb_title": "Добредојде во Балканеро", "onb_sub": "Избери ја својата главна држава. Според неа го бираме јазикот, времето и премините.", "onb_hint": "Можеш да промениш во секое време – допри го знамето горе.", "main_country": "Главна држава", "hello_m": "Добро утро", "hello_d": "Добар ден", "hello_e": "Добра вечер", "hello_n": "Добра ноќ", "radio": "Радио", "radio_pick": "Избери станица", "radio_live": "Свири во живо", "radio_pause": "Паузирано", "weather": "Времето", "border": "Граници", "border_sub": "Премини и чекање", "best": "Најбрзо: {0} · {1}", "n_cross": "{0} премини", "in_progress": "во тек", "home": "Почетна", "border_title": "Гранични премини", "pick_country": "Избери држава", "find_country": "Најди држава…", "find_city": "Најди град…", "find_station": "Барај радио станица…", "search": "Барај", "tab_all": "Станици", "tab_fav": "★ Омилени", "tab_rec": "🕘 Неодамна", "from": "Од", "to": "Во", "swap": "Смени насока", "route": "{0} → {1} · {2} премини", "no_cross": "Нема премини за оваа насока.", "no_reports": "Сè уште нема пријави за оваа насока", "avg": "Просек", "reports": "пријави", "last1h": "последен 1 ч", "avg1h": "Просек 1 ч", "no_rep_short": "нема пријави", "start": "▶ Старт на тајмер", "map": "Мапа ↗", "end_cross": "■ Крај на преминот", "cancel": "Откажи", "hours": "Работно време", "last_times": "Последни времиња (најстари → најнови)", "far": "Подалеку од 7 км", "running": "Тајмерот веќе работи", "now": "Сега", "today": "Денес", "feels": "Се чувствува {0}°", "wind": "Ветер {0} км/ч", "humid": "Влажност {0}%", "locating": "Ја барам локацијата…", "loading": "Се вчитува…", "just_now": "токму сега", "ago_min": "пред {0} мин", "ago_h": "пред {0} ч", "ago_d": "пред {0} д", "closed_until": "затворено до {0}", "w_clear": "Ведро", "w_mclear": "Претежно ведро", "w_partly": "Делумно облачно", "w_cloudy": "Облачно", "w_fog": "Магла", "w_dr_l": "Слаба ромолјава", "w_dr": "Ромолјава", "w_dr_h": "Силна ромолјава", "w_dr_f": "Мразовита ромолјава", "w_rain_l": "Слаб дожд", "w_rain": "Дожд", "w_rain_h": "Силен дожд", "w_rain_f": "Мразовит дожд", "w_snow_l": "Слаб снег", "w_snow": "Снег", "w_snow_h": "Силен снег", "w_snow_g": "Ситен снег", "w_show": "Пороен дожд", "w_show_h": "Силни порои", "w_snow_sh": "Снежни порои", "w_thun": "Грмотевици", "w_thun_h": "Грмотевици со град", "ok": "Во ред", "dlg_cancel": "Откажи", "back_flags": "‹ Назад кон знамињата", "genre": "Жанр", "g_news": "Вести", "g_classic": "Класична", "g_talk": "Разговорна", "no_station": "Нема станица", "zemlja": "Земја", "spisak": "Список", "list_err": "Списокот не се вчита. Провери ја врската.", "no_results": "Нема резултати.", "type_hint": "Внеси име или избери жанр.", "load_err": "Грешка при вчитување.", "retry": "Обиди се повторно", "no_fav": "Сè уште нема омилени.", "no_rec": "Сè уште нема слушани станици.", "no_stations": "Нема станици за овој избор.", "live_radio": "Радио во живо", "fav": "Омилена", "sleep_off": "Тајмер за спиење: исклучено", "buffering": "Се вчитува…", "connecting": "Се поврзува…", "tap_play": "Допри play", "play_hint": "Притисни play", "stream_err": "Стримот не е достапен — пробај друга станица", "wx_fail": "Прогнозата не се вчита.", "loc_needed": "Вклучи локација за времето", "crossing": "Гранично преминување", "pick_from": "Од која држава тргнуваш", "pick_to": "Во која држава одиш", "refreshed": "Освежено.", "db_deny": "Базата не дозволува читање. Провери ги правилата.", "db_off": "Базата не е достапна, ги прикажувам зачуваните времиња.", "radar_unknown": "Локацијата не е позната.", "radar_search": "Го барам најблискиот премин…", "radar_none_t": "Нема координати", "radar_none_d": "Премините на оваа насока немаат координати.", "radar_at": "На премин", "radar_nearest": "Најблизок премин", "dirs": "север|североисток|исток|југоисток|југ|југозапад|запад|северозапад", "where_at": "На премин: {0} ({1})", "where_near": "Најблиску во оваа насока: {0} · {1}", "where_none": "Ниту еден премин во оваа насока нема координати", "my_loc": "Моја локација", "accuracy": "точност ±{0} м", "loc_unknown": "Локацијата не е позната. Дозволи локација.", "gps_off": "GPS не е достапен", "loc_title": "Локации на премини", "coords_count": "{0} од {1} премини ({2}) имаат координати · круг {3} км", "rav_avg": "Просек {0} · остануваат околу {1}", "rav_long": "Просек {0} · чекаш подолго од просекот", "rav_none": "Сè уште нема просек за оваа насока", "start_noloc_t": "Локацијата не е достапна", "start_noloc_d": "Тајмерот може да се стартува само ако си во круг од 7 км од преминот. Вклучи ја локацијата и обиди се повторно.", "start_far_t": "Предалеку од преминот", "start_far_d": "Си оддалечен {0} од преминот „{1}“. Тајмерот може да се стартува во круг од 7 км.", "saved": "Преминувањето траеше {0}. Запишано во заедничката база, фала.", "pending": "Преминување: {0}. Базата не го прими записот, зачувано на телефонот и ќе пробам повторно.", "too_short": "Преминувањето е пократко од 1 минута, не се брои во просекот.", "cancel_t": "Да откажеш?", "cancel_d": "Времето нема да биде запишано.", "cancel_ok": "Откажи го мерењето", "cancel_no": "Продолжи"}, "sq": {"onb_title": "Mirë se erdhe në Balkanero", "onb_sub": "Zgjidh shtetin tënd kryesor. Sipas tij zgjedhim gjuhën, motin dhe pikat kufitare.", "onb_hint": "Mund ta ndryshosh kurdo – prek flamurin lart.", "main_country": "Shteti kryesor", "hello_m": "Mirëmëngjes", "hello_d": "Mirëdita", "hello_e": "Mirëmbrëma", "hello_n": "Natën e mirë", "radio": "Radio", "radio_pick": "Zgjidh stacionin", "radio_live": "Luan drejtpërdrejt", "radio_pause": "Në pauzë", "weather": "Moti", "border": "Kufijtë", "border_sub": "Pikat kufitare dhe pritja", "best": "Më i shpejti: {0} · {1}", "n_cross": "{0} pika", "in_progress": "në vazhdim", "home": "Kryefaqja", "border_title": "Pikat kufitare", "pick_country": "Zgjidh shtetin", "find_country": "Gjej shtetin…", "find_city": "Gjej qytetin…", "find_station": "Kërko stacion radio…", "search": "Kërko", "tab_all": "Stacionet", "tab_fav": "★ Të preferuarat", "tab_rec": "🕘 Së fundmi", "from": "Nga", "to": "Në", "swap": "Ndërro drejtimin", "route": "{0} → {1} · {2} pika", "no_cross": "Nuk ka pika për këtë drejtim.", "no_reports": "Ende nuk ka raportime për këtë drejtim", "avg": "Mesatarja", "reports": "raportime", "last1h": "1 orën e fundit", "avg1h": "Mesatarja 1 orë", "no_rep_short": "pa raportime", "start": "▶ Nis kohëmatësin", "map": "Harta ↗", "end_cross": "■ Fundi i kalimit", "cancel": "Anulo", "hours": "Orari i punës", "last_times": "Kohët e fundit (më të vjetrat → më të rejat)", "far": "Mbi 7 km larg", "running": "Kohëmatësi po punon", "now": "Tani", "today": "Sot", "feels": "Ndihet {0}°", "wind": "Era {0} km/h", "humid": "Lagështia {0}%", "locating": "Po kërkoj vendndodhjen…", "loading": "Po ngarkohet…", "just_now": "tani", "ago_min": "{0} min më parë", "ago_h": "{0} orë më parë", "ago_d": "{0} ditë më parë", "closed_until": "mbyllur deri në {0}", "w_clear": "Kthjellët", "w_mclear": "Kryesisht i kthjellët", "w_partly": "Pjesërisht vrenjtur", "w_cloudy": "Vrenjtur", "w_fog": "Mjegull", "w_dr_l": "Veshull i dobët", "w_dr": "Veshull", "w_dr_h": "Veshull i fortë", "w_dr_f": "Veshull i ngrirë", "w_rain_l": "Shi i dobët", "w_rain": "Shi", "w_rain_h": "Shi i fortë", "w_rain_f": "Shi i ngrirë", "w_snow_l": "Borë e dobët", "w_snow": "Borë", "w_snow_h": "Borë e dendur", "w_snow_g": "Borë e imët", "w_show": "Rrebeshe", "w_show_h": "Rrebeshe të forta", "w_snow_sh": "Rrebeshe bore", "w_thun": "Stuhi me bubullima", "w_thun_h": "Stuhi me breshër", "ok": "Në rregull", "dlg_cancel": "Anulo", "back_flags": "‹ Kthehu te flamujt", "genre": "Zhanri", "g_news": "Lajme", "g_classic": "Klasike", "g_talk": "Bisedë", "no_station": "Asnjë stacion", "zemlja": "Shteti", "spisak": "Lista", "list_err": "Lista nuk u ngarkua. Kontrollo lidhjen.", "no_results": "Nuk ka rezultate.", "type_hint": "Shkruaj emrin ose zgjidh zhanrin.", "load_err": "Gabim gjatë ngarkimit.", "retry": "Provo përsëri", "no_fav": "Ende nuk ka të preferuara.", "no_rec": "Ende nuk ka stacione të dëgjuara.", "no_stations": "Nuk ka stacione për këtë zgjedhje.", "live_radio": "Radio live", "fav": "Të preferuarën", "sleep_off": "Kohëmatësi i gjumit: i fikur", "buffering": "Po ngarkohet…", "connecting": "Po lidhet…", "tap_play": "Prek play", "play_hint": "Shtyp play", "stream_err": "Transmetimi nuk është i disponueshëm — provo një stacion tjetër", "wx_fail": "Parashikimi nuk u ngarkua.", "loc_needed": "Aktivizo vendndodhjen për motin", "crossing": "Pikë kufitare", "pick_from": "Nga cili shtet niset", "pick_to": "Në cilin shtet shkon", "refreshed": "U rifreskua.", "db_deny": "Baza nuk lejon leximin. Kontrollo rregullat.", "db_off": "Baza nuk është e disponueshme, po shfaq kohët e ruajtura.", "radar_unknown": "Vendndodhja nuk dihet.", "radar_search": "Po kërkoj pikën më të afërt…", "radar_none_t": "Pa koordinata", "radar_none_d": "Pikat e këtij drejtimi nuk kanë koordinata.", "radar_at": "Në pikën kufitare", "radar_nearest": "Pika më e afërt", "dirs": "veri|verilindje|lindje|juglindje|jug|jugperëndim|perëndim|veriperëndim", "where_at": "Në pikën kufitare: {0} ({1})", "where_near": "Më i afërti në këtë drejtim: {0} · {1}", "where_none": "Asnjë pikë në këtë drejtim nuk ka koordinata", "my_loc": "Vendndodhja ime", "accuracy": "saktësia ±{0} m", "loc_unknown": "Vendndodhja nuk dihet. Lejo vendndodhjen.", "gps_off": "GPS nuk është i disponueshëm", "loc_title": "Vendndodhjet e pikave", "coords_count": "{0} nga {1} pika ({2}) kanë koordinata · rreth {3} km", "rav_avg": "Mesatarja {0} · mbeten rreth {1}", "rav_long": "Mesatarja {0} · po pret më gjatë se mesatarja", "rav_none": "Ende nuk ka mesatare për këtë drejtim", "start_noloc_t": "Vendndodhja nuk është e disponueshme", "start_noloc_d": "Kohëmatësi nisë vetëm kur je brenda 7 km nga pika kufitare. Aktivizo vendndodhjen dhe provo përsëri.", "start_far_t": "Shumë larg pikës kufitare", "start_far_d": "Je {0} larg pikës „{1}“. Kohëmatësi nisë brenda 7 km.", "saved": "Kalimi zgjati {0}. U regjistrua në bazën e përbashkët, faleminderit.", "pending": "Kalimi: {0}. Baza nuk e pranoi regjistrimin, u ruajt në telefon dhe do provoj përsëri.", "too_short": "Kalimi është më i shkurtër se 1 minutë, nuk llogaritet në mesatare.", "cancel_t": "Të heqësh dorë?", "cancel_d": "Koha nuk do të regjistrohet.", "cancel_ok": "Anulo matjen", "cancel_no": "Vazhdo"}, "sl": {"onb_title": "Dobrodošel v Balkaneru", "onb_sub": "Izberi svojo glavno državo. Po njej izberemo jezik, vreme in mejne prehode.", "onb_hint": "Kadar koli lahko spremeniš – tapni zastavo zgoraj.", "main_country": "Glavna država", "hello_m": "Dobro jutro", "hello_d": "Dober dan", "hello_e": "Dober večer", "hello_n": "Lahko noč", "radio": "Radio", "radio_pick": "Izberi postajo", "radio_live": "Predvaja v živo", "radio_pause": "V premoru", "weather": "Vreme", "border": "Meje", "border_sub": "Prehodi in čakanje", "best": "Najhitreje: {0} · {1}", "n_cross": "{0} prehodov", "in_progress": "poteka", "home": "Domov", "border_title": "Mejni prehodi", "pick_country": "Izberi državo", "find_country": "Poišči državo…", "find_city": "Poišči mesto…", "find_station": "Išči radijsko postajo…", "search": "Išči", "tab_all": "Postaje", "tab_fav": "★ Priljubljene", "tab_rec": "🕘 Nedavno", "from": "Iz", "to": "V", "swap": "Zamenjaj smer", "route": "{0} → {1} · {2} prehodov", "no_cross": "Za ta smer ni prehodov.", "no_reports": "Za ta smer še ni prijav", "avg": "Povprečje", "reports": "prijav", "last1h": "zadnja 1 ura", "avg1h": "Povprečje 1 ura", "no_rep_short": "ni prijav", "start": "▶ Zaženi štoparico", "map": "Zemljevid ↗", "end_cross": "■ Konec prehoda", "cancel": "Prekliči", "hours": "Delovni čas", "last_times": "Zadnji časi (najstarejši → najnovejši)", "far": "Dlje kot 7 km", "running": "Štoparica že teče", "now": "Zdaj", "today": "Danes", "feels": "Občutek {0}°", "wind": "Veter {0} km/h", "humid": "Vlažnost {0} %", "locating": "Iščem lokacijo…", "loading": "Nalagam…", "just_now": "pravkar", "ago_min": "pred {0} min", "ago_h": "pred {0} h", "ago_d": "pred {0} d", "closed_until": "zaprto do {0}", "w_clear": "Jasno", "w_mclear": "Pretežno jasno", "w_partly": "Delno oblačno", "w_cloudy": "Oblačno", "w_fog": "Megla", "w_dr_l": "Šibko rosenje", "w_dr": "Rosenje", "w_dr_h": "Močno rosenje", "w_dr_f": "Zmrznjeno rosenje", "w_rain_l": "Šibak dež", "w_rain": "Dež", "w_rain_h": "Močan dež", "w_rain_f": "Zmrznjen dež", "w_snow_l": "Šibak sneg", "w_snow": "Sneg", "w_snow_h": "Močan sneg", "w_snow_g": "Snežna zrna", "w_show": "Plohe", "w_show_h": "Močne plohe", "w_snow_sh": "Snežne plohe", "w_thun": "Nevihta", "w_thun_h": "Nevihta s točo", "ok": "V redu", "dlg_cancel": "Prekliči", "back_flags": "‹ Nazaj na zastave", "genre": "Žanr", "g_news": "Novice", "g_classic": "Klasika", "g_talk": "Pogovor", "no_station": "Ni postaje", "zemlja": "Država", "spisak": "Seznam", "list_err": "Seznam se ni naložil. Preveri povezavo.", "no_results": "Ni rezultatov.", "type_hint": "Vpiši ime ali izberi žanr.", "load_err": "Napaka pri nalaganju.", "retry": "Poskusi znova", "no_fav": "Še ni priljubljenih.", "no_rec": "Še ni poslušanih postaj.", "no_stations": "Za to izbiro ni postaj.", "live_radio": "Radio v živo", "fav": "Priljubljena", "sleep_off": "Časovnik za spanje: izklopljen", "buffering": "Nalaganje…", "connecting": "Povezovanje…", "tap_play": "Tapni play", "play_hint": "Pritisni play", "stream_err": "Tok ni na voljo — poskusi drugo postajo", "wx_fail": "Napoved se ni naložila.", "loc_needed": "Vklopi lokacijo za vreme", "crossing": "Mejni prehod", "pick_from": "Iz katere države greš", "pick_to": "V katero državo greš", "refreshed": "Osveženo.", "db_deny": "Baza ne dovoljuje branja. Preveri pravila.", "db_off": "Baza ni dostopna, prikazujem shranjene čase.", "radar_unknown": "Lokacija ni znana.", "radar_search": "Iščem najbližji prehod…", "radar_none_t": "Ni koordinat", "radar_none_d": "Prehodi te smeri nimajo koordinat.", "radar_at": "Na prehodu", "radar_nearest": "Najbližji prehod", "dirs": "sever|severovzhod|vzhod|jugovzhod|jug|jugozahod|zahod|severozahod", "where_at": "Na prehodu: {0} ({1})", "where_near": "Najbližji v tej smeri: {0} · {1}", "where_none": "Noben prehod v tej smeri nima koordinat", "my_loc": "Moja lokacija", "accuracy": "natančnost ±{0} m", "loc_unknown": "Lokacija ni znana. Dovoli lokacijo.", "gps_off": "GPS ni na voljo", "loc_title": "Lokacije prehodov", "coords_count": "{0} od {1} prehodov ({2}) ima koordinate · krog {3} km", "rav_avg": "Povprečje {0} · ostane približno {1}", "rav_long": "Povprečje {0} · čakaš dlje od povprečja", "rav_none": "Za ta smer še ni povprečja", "start_noloc_t": "Lokacija ni na voljo", "start_noloc_d": "Štoparico lahko zaženeš samo v krogu 7 km od prehoda. Vklopi lokacijo in poskusi znova.", "start_far_t": "Predaleč od prehoda", "start_far_d": "Od prehoda „{1}“ si oddaljen {0}. Štoparico lahko zaženeš v krogu 7 km.", "saved": "Prehod je trajal {0}. Zapisano v skupno bazo, hvala.", "pending": "Prehod: {0}. Baza zapisa ni sprejela, shranjeno v telefonu, poskusil bom znova.", "too_short": "Prehod je krajši od 1 minute, ne šteje v povprečje.", "cancel_t": "Prekličem?", "cancel_d": "Čas ne bo zapisan.", "cancel_ok": "Prekini merjenje", "cancel_no": "Nadaljuj"}, "bg": {"onb_title": "Добре дошъл в Балканеро", "onb_sub": "Избери основната си държава. Според нея избираме език, време и гранични преходи.", "onb_hint": "Можеш да промениш по всяко време – докосни знамето горе.", "main_country": "Основна държава", "hello_m": "Добро утро", "hello_d": "Добър ден", "hello_e": "Добър вечер", "hello_n": "Лека нощ", "radio": "Радио", "radio_pick": "Избери станция", "radio_live": "Свири на живо", "radio_pause": "На пауза", "weather": "Времето", "border": "Граници", "border_sub": "Преходи и чакане", "best": "Най-бързо: {0} · {1}", "n_cross": "{0} прехода", "in_progress": "в ход", "home": "Начало", "border_title": "Гранични преходи", "pick_country": "Избери държава", "find_country": "Намери държава…", "find_city": "Намери град…", "find_station": "Търси радиостанция…", "search": "Търси", "tab_all": "Станции", "tab_fav": "★ Любими", "tab_rec": "🕘 Скорошни", "from": "От", "to": "Към", "swap": "Смени посоката", "route": "{0} → {1} · {2} прехода", "no_cross": "Няма преходи за тази посока.", "no_reports": "Все още няма съобщения за тази посока", "avg": "Средно", "reports": "съобщения", "last1h": "последен 1 ч", "avg1h": "Средно 1 ч", "no_rep_short": "няма съобщения", "start": "▶ Старт на таймер", "map": "Карта ↗", "end_cross": "■ Край на преминаването", "cancel": "Отказ", "hours": "Работно време", "last_times": "Последни времена (най-стари → най-нови)", "far": "Над 7 км", "running": "Таймерът вече работи", "now": "Сега", "today": "Днес", "feels": "Усеща се {0}°", "wind": "Вятър {0} км/ч", "humid": "Влажност {0}%", "locating": "Търся местоположението…", "loading": "Зареждане…", "just_now": "току-що", "ago_min": "преди {0} мин", "ago_h": "преди {0} ч", "ago_d": "преди {0} д", "closed_until": "затворено до {0}", "w_clear": "Ясно", "w_mclear": "Предимно ясно", "w_partly": "Частично облачно", "w_cloudy": "Облачно", "
